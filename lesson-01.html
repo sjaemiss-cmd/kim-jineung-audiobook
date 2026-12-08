@@ -1,0 +1,570 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1강 강의 교재 · 김지능, 인공지능을 만들기로 결심하다</title><link rel="stylesheet" href="reader.css"></head><body><header><div class="wrap"><span>김지능의 LLM 개발기</span><a href="./?lesson=1">플레이어 ↗</a></div></header><main class="wrap document"><p class="eyebrow">1강 · 강의 교재</p><h1>김지능, 인공지능을 만들기로 결심하다</h1><p>예상 정독 30~40분 · 손계산과 코드 추적 포함</p><details><summary>이 강의 목차</summary><nav><a href="#section-0">① 상황 발생 — 백지 노트북 앞에서 멈춰 선 김지능</a><a href="#section-1">② 사고 과정 — 데이터 분석의 6단계와 &#x27;문제 정의&#x27;의 힘</a><a href="#section-2">③ 원리 학습 — AI 4겹 계층, 학습 패러다임, 그리고 다음 토큰 예측의 정체</a><a href="#section-3">④ 직접 실험 — 작은 숫자와 손계산으로 체감하는 3가지 실험</a><a href="#section-4">⑤ 실제 구현 — Python 작업환경에서 비교하는 전통 ML vs 실제 LLM</a><a href="#section-5">⑥ 의사결정 — 김지능의 1강 공식 설계서 &amp; 흔한 오해 3가지 격파</a><a href="#quiz">⑦ 개발 현황 &amp; 1강 기말 체크포인트 + 실전 연습문제</a></nav></details>
+<blockquote>
+<p><strong>LLM 핵심 개념:</strong> AI · 머신러닝 · 딥러닝 · LLM · 문제 정의(Problem Formulation) · 다음 토큰 예측(Next-Token Prediction) · 자기지도학습(Self-Supervised Learning) · 자기회귀 생성(Autoregressive Generation)<br/>
+<strong>이번 강의를 다 읽고 나면 스스로 답할 수 있어야 하는 질문 6가지:</strong><br/>
+1. "인공지능을 만든다"는 목표를 왜 그대로 코드로 옮길 수 없고, 반드시 <strong>문제 정의</strong>부터 해야 하는가?<br/>
+2. 데이터 분석의 6단계 과정은 전통 머신러닝과 거대 언어 모델(LLM) 개발에 어떻게 똑같이 적용되는가?<br/>
+3. <strong>AI ⊃ 머신러닝 ⊃ 딥러닝 ⊃ LLM</strong>의 각 단계를 가르는 결정적인 기술 차이는 무엇인가?<br/>
+4. <strong>지도학습(회귀·분류)</strong>, <strong>비지도학습(군집)</strong>, <strong>자기지도학습(다음 토큰 예측)</strong>은 입력(<code>X</code>)·정답(<code>y</code>)·출력 면에서 어떻게 다른가?<br/>
+5. "바로 다음 단어 1개 맞히기"라는 단순한 게임 하나가 어떻게 번역·요약·코딩·추론 같은 지능적 행동으로 이어지는가?<br/>
+6. 실제 Python/Jupyter 환경과 LLM 내부에서는 입력부터 출력까지 어떤 루프로 동작하는가?</p>
+</blockquote>
+<hr/>
+<h2 id="section-0">① 상황 발생 — 백지 노트북 앞에서 멈춰 선 김지능</h2>
+<p>어느 토요일 밤 11시, 인공지능을 전공한 김지능 씨는 책상 위에 커피 한 잔을 올려두고 새 프로젝트 폴더 <code>kim-llm/</code>을 만들었습니다. 그 안에는 아무 파일도 없습니다. 미리 학습된 가중치도, OpenAI나 Anthropic의 API 키도, 정제된 데이터셋도 없습니다. 김지능 씨가 가진 것은 노트북 한 대, Python 개발 환경, 그리고 단 하나의 결심뿐입니다.</p>
+<blockquote>
+<p><em>"남이 만들어 둔 모델을 API로 호출해 쓰는 건 '사용법'일 뿐이야. 이번에는 정말 바닥부터 내 손으로 범용 언어 모델을 설계하고, 학습시키고, 최적화해서 서비스까지 올려 보자."</em></p>
+</blockquote>
+<p>김지능 씨는 자신만만하게 <strong>Jupyter Notebook</strong>을 켜고 첫 번째 파일 <code>01_project_start.ipynb</code>를 열었습니다. 그리고 첫 번째 코드 셀에 커서를 올려놓고 함수를 정의하려 했습니다.</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">artificial_intelligence</span><span class="p">(</span><span class="err">???</span><span class="p">):</span>
+    <span class="c1"># 도대체 무엇을 입력으로 받고,</span>
+    <span class="c1"># 내부에서 무엇을 계산하고,</span>
+    <span class="c1"># 무엇을 출력해야 '지능'이라고 부를 수 있지?</span>
+    <span class="k">pass</span>
+</code></pre></div>
+<p>그 순간 김지능 씨의 손가락이 키보드 위에서 딱 멈췄습니다.</p>
+<p>왜였을까요? 프로그래밍 문법을 몰라서가 아닙니다. <strong>"인공지능을 만든다"는 문장 자체가 컴퓨터에게는 아무런 실행 지시도 되지 않기 때문</strong>입니다.</p>
+<p>우리가 일상에서 말하는 <strong>"지능(Intelligence)"</strong>은 너무 넓고 모호합니다. 누군가에게 지능은 수학 올림피아드 문제를 푸는 능력이고, 누군가에게는 상대방의 표정을 읽고 위로하는 공감 능력이며, 또 다른 누군가에게는 바둑을 두거나, 요리하거나, 자전거를 타며 균형을 잡는 감각입니다. 하지만 컴퓨터의 함수는 모호함을 견디지 못합니다. 컴퓨터가 동작하려면 반드시 아래 세 가지가 수학적·공학적으로 못 박혀 있어야 합니다.</p>
+<ol>
+<li><strong>입력(Input, <code>X</code>):</strong> 프로그램이 바깥세상에서 어떤 형태의 데이터를 받아들이는가?</li>
+<li><strong>변환 규칙 또는 모델(Function, <code>f</code>):</strong> 입력을 받아 내부에서 어떤 계산을 수행하는가?</li>
+<li><strong>출력(Output, <code>ŷ</code>)과 성공 기준:</strong> 결과는 어떤 형식이며, <strong>무엇을 '잘했다'고 채점할 것인가?</strong></li>
+</ol>
+<p>잠깐 여기서 김지능 씨가 켠 <strong>Python &amp; Jupyter Notebook 작업환경</strong> <em>(인공지능의 활용 1주)</em>도 짚고 넘어갑시다. 우리가 데이터 분석이나 AI 실험을 할 때 일반 <code>.py</code> 스크립트 대신 <code>.ipynb</code> 노트북을 쓰는 이유는, <strong>데이터를 메모리에 한 번 올려 두고 셀(Cell) 단위로 끊어서 결과를 눈으로 확인하며 실험</strong>하기 좋기 때문입니다.</p>
+<ul>
+<li><strong>마크다운 셀(Markdown Cell):</strong> 가설, 수식, 실험 해석을 문서처럼 적는 칸</li>
+<li><strong>코드 셀(Code Cell):</strong> 실제 Python 코드를 실행하는 칸. 실행할 때마다 왼쪽에 <code>In [1]</code>, <code>In [2]</code>처럼 <strong>실행 순서 번호</strong>가 붙습니다.</li>
+<li><strong>실무·과제에서 가장 흔한 함정:</strong> 노트북은 코드를 위에서 아래로 자동 실행하지 않고, <strong>사용자가 누른 순서대로</strong> 메모리에 변수를 쌓습니다. 만약 5번 셀에서 변수를 지워 놓고 3번 셀만 다시 실행하면 당장은 돌아가는 것처럼 보이지만, 나중에 커널을 초기화하고 처음부터 끝까지 실행(<code>Restart &amp; Run All</code>)하면 즉시 <code>NameError</code>로 멈춰 버립니다.</li>
+</ul>
+<p>아무리 좋은 작업환경을 띄워 놔도, 첫 번째 셀에 쓸 <strong>'입력과 출력의 정의'</strong>가 없으면 단 한 줄의 코드도 시작할 수 없습니다. 김지능 씨는 키보드에서 손을 떼고 빈 노트를 펼쳤습니다.</p>
+<hr/>
+<h2 id="section-1">② 사고 과정 — 데이터 분석의 6단계와 '문제 정의'의 힘</h2>
+<p>김지능 씨는 무작정 신경망 코드부터 치려는 욕심을 억누르고, 데이터 과학과 인공지능 프로젝트의 가장 기본 뼈대인 <strong>데이터 분석의 목적과 6단계 생명주기</strong> <em>(데이터분석개론 1주)</em>를 노트에 적었습니다.</p>
+<h3>2-1. 데이터 분석의 목적과 6단계 과정</h3>
+<p>데이터 분석의 궁극적인 목적은 단순히 그래프를 예쁘게 그리거나 복잡한 수식을 돌리는 것이 아니라, <strong>데이터 속에 숨은 패턴과 근거를 찾아 더 나은 판단·예측·의사결정을 내리는 것</strong>입니다. 이 목적을 달성하기 위해 거의 모든 데이터 분석·머신러닝·LLM 프로젝트는 아래 6단계를 거칩니다.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>무엇을 하는가?</th>
+<th>전통 데이터 분석/ML 예시</th>
+<th>김지능의 LLM 30강 대응</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 문제 정의</strong></td>
+<td>해결할 목표를 명확한 입력·출력·평가지표로 변환</td>
+<td>"매출을 올리자" → "다음 달 이탈 고객을 이진 분류하자"</td>
+<td><strong>1강:</strong> "지능 구현" → "다음 토큰 예측"</td>
+</tr>
+<tr>
+<td><strong>2. 데이터 수집</strong></td>
+<td>문제 해결에 필요한 원천 데이터를 확보</td>
+<td>CSV/Excel 로드, 공공데이터 API, 웹 크롤링</td>
+<td><strong>17강:</strong> 책·웹·논문·코드 대규모 코퍼스 수집</td>
+</tr>
+<tr>
+<td><strong>3. 데이터 전처리</strong></td>
+<td>결측치·이상치 정리, 형식 통일, 숫자 변환</td>
+<td><code>dropna/fillna</code>, 인코딩, 표준화/정규화</td>
+<td><strong>2~4강, 17강:</strong> 유니코드·토큰화·임베딩·중복 제거</td>
+</tr>
+<tr>
+<td><strong>4. 탐색적 분석(EDA)·시각화</strong></td>
+<td>모델링 전에 데이터의 분포·관계·이상 징후 파악</td>
+<td>기술통계(평균·분산), 산점도·히스토그램·상관행렬</td>
+<td><strong>4강, 16~17강:</strong> 어휘 빈도, 분포, 데이터 믹스 검증</td>
+</tr>
+<tr>
+<td><strong>5. 모델링(설계·학습)</strong></td>
+<td>문제 유형에 맞는 알고리즘을 고르고 데이터로 훈련</td>
+<td>선형/로지스틱 회귀, KNN, 결정트리, K-means</td>
+<td><strong>5~23강:</strong> N-gram → 신경망 → 트랜스포머 → 사전학습·정렬</td>
+</tr>
+<tr>
+<td><strong>6. 평가·해석·배포</strong></td>
+<td>보지 못한 데이터로 성능을 검증하고 실전에 적용</td>
+<td>RMSE, R², 혼동행렬, 교차검증, 군집 특성 해석</td>
+<td><strong>25~30강:</strong> 벤치마크, 과적합·환각 검증, 양자화·API 배포</td>
+</tr>
+</tbody>
+</table></div>
+<p>여기서 <strong>1단계 '문제 정의'</strong>가 왜 프로젝트 전체의 성패를 가를까요?
+만약 병원 경영진이 <em>"환자 만족도를 높이고 싶다"</em>라고 말했는데 분석가가 문제 정의를 대충 넘겨 버리면, 데이터를 뭘 모아야 할지도 모르고(2단계 실패), 어떤 모델을 써야 할지도 모르며(5단계 실패), 모델이 잘 만들었는지 채점할 기준도 없어집니다(6단계 실패). 반대로 <em>"환자의 진료 기록과 대기 시간을 입력받아, 불만족 리뷰를 남길 확률(분류)을 예측하고 대기 시간의 영향력(회귀/해석)을 찾자"</em>라고 문제를 날카롭게 깎아 놓는 순간, 2~6단계가 도미노처럼 명확해집니다.</p>
+<h3>2-2. 김지능이 검토한 4가지 전략과 기각 이유</h3>
+<p>김지능 씨는 자신의 목표인 <strong>"범용 인공지능 만들기"</strong>에 이 문제 정의 원칙을 적용해 4가지 후보 전략을 검토했습니다.</p>
+<h4>후보 1: 인간의 뇌와 오감을 전부 구현하자</h4>
+<ul>
+<li><strong>아이디어:</strong> 눈(시각), 귀(청각), 팔다리(운동 제어), 감정, 기억을 한꺼번에 만든다.</li>
+<li><strong>기각 이유:</strong> 범위가 무한대로 폭발합니다. 공학에서는 한 번에 모든 문제를 풀려고 하면 아무것도 작동하지 않습니다. 가장 핵심적인 축 하나를 먼저 세워야 합니다.</li>
+</ul>
+<h4>후보 2: 규칙 기반(Rule-based)으로 언어 처리 프로그램을 직접 코딩하자</h4>
+<ul>
+<li><strong>아이디어:</strong> 문법 사전과 조건문(<code>if-else</code>)을 수만 줄 작성해서 질문에 답하게 만든다.</li>
+<li><strong>기각 이유:</strong> 인간의 언어는 규칙으로 다 적을 수 없습니다. 당장 한국어 단어 <strong><code>배</code></strong> 하나만 봐도 그렇습니다.</li>
+<li><em>"점심을 너무 많이 먹어서 </em><em>배</em><em>가 아프다."</em> (신체 부위)</li>
+<li><em>"부산항에서 제주도로 가는 </em><em>배</em><em>를 탔다."</em> (선박)</li>
+<li><em>"과수원에서 달콤한 </em><em>배</em><em>를 깎아 먹었다."</em> (과일)</li>
+<li><em>"작년보다 매출이 두 </em><em>배</em><em> 늘었다."</em> (비율)
+  단어 하나를 구별하는 데도 앞뒤 문맥 전체가 필요하고, 세상의 모든 단어 조합과 신조어·은유·비꼬기까지 <code>if-else</code>로 코딩하는 건 인간의 수명 안에 불가능합니다.</li>
+</ul>
+<h4>후보 3: 기능마다 머신러닝 모델을 따로 만들자</h4>
+<ul>
+<li><strong>아이디어:</strong> 번역용 모델 1개, 요약용 모델 1개, 스팸 분류기 1개, 질문 답변기 1개를 각각 따로 설계해 학습시킨다.</li>
+<li><strong>기각 이유:</strong> 특정 업무(좁은 문제)에서는 매우 효율적이지만, 새로운 종류의 요청("이 회의록을 보고 임원 보고용 3줄 메일 초안 써 줘")이 들어올 때마다 처음부터 새 모델을 만들어야 합니다. 김지능이 원하는 <strong>범용 AI</strong>가 아닙니다.</li>
+</ul>
+<h4>후보 4: 모든 지적 과제를 '언어 입력 → 언어 출력'으로 통일하자!</h4>
+<p>김지능 씨는 여기서 결정적인 발상의 전환을 합니다.
+- 번역이란? → <code>"영어 'apple'을 한국어로 번역해 줘"</code> (텍스트 입력) → <code>"사과"</code> (텍스트 출력)
+- 요약이란? → <code>"다음 기사 5문단을 한 줄로 줄여 줘: ..."</code> (텍스트 입력) → <code>"..."</code> (텍스트 출력)
+- 수학 풀이란? → <code>"2x + 3 = 11일 때 x는?"</code> (텍스트 입력) → <code>"x = 4"</code> (텍스트 출력)
+- 코딩이란? → <code>"리스트에서 짝수만 뽑는 파이썬 함수 짜 줘"</code> (텍스트 입력) → <code>"def ..."</code> (텍스트 출력)</p>
+<p>인류가 쌓아 올린 지식, 논리, 법, 과학, 프로그래밍, 대화의 압도적인 대부분이 <strong>'언어(텍스트)'라는 공통 인터페이스</strong> 위에 올라가 있습니다! 즉, <strong>"언어를 입력받아 문맥에 맞는 언어를 출력하는 단 하나의 시스템"</strong>을 제대로 만들 수만 있다면, 번역기·요약기·튜터·코딩 도우미를 따로 만들지 않아도 하나의 두뇌가 전부 해낼 수 있습니다.</p>
+<p>그리고 여기서 한 걸음 더 들어가, 김지능은 이 거대한 목표를 컴퓨터가 계산할 수 있는 <strong>단 하나의 수학 문제</strong>로 압축합니다. 바로 <strong>「다음 토큰 예측(Next-Token Prediction)」</strong>입니다.</p>
+<hr/>
+<h2 id="section-2">③ 원리 학습 — AI 4겹 계층, 학습 패러다임, 그리고 다음 토큰 예측의 정체</h2>
+<p>이제 김지능이 선택한 길의 수학적·공학적 원리를 세 파트로 나누어 바닥부터 정확히 이해해 봅시다.</p>
+<h3>3-1. AI ⊃ 머신러닝 ⊃ 딥러닝 ⊃ LLM 완전 해부 <em>(인공지능의 활용 1주)</em></h3>
+<p>뉴스나 교과서에서 이 네 단어가 뒤섞여 나오곤 하지만, 사실 이들은 <strong>러시아 마트료시카 인형처럼 깔끔한 포함 관계</strong>를 이룹니다. 바깥에서 안쪽으로 한 겹씩 들어갈 때마다 <strong>"무엇을 사람 손에서 기계에게 넘겼는가"</strong>가 달라집니다.</p>
+<div class="highlight"><pre><span></span><code>┌──────────────────────────────────────────────────────────┐
+│  1. AI (인공지능): 지능적으로 행동하는 모든 기계           │
+│  ┌────────────────────────────────────────────────────┐  │
+│  │  2. 머신러닝 (ML): 규칙 대신 '데이터'에서 스스로 학습 │  │
+│  │  ┌──────────────────────────────────────────────┐  │  │
+│  │  │  3. 딥러닝 (DL): '다층 신경망'으로 특징까지 학습│  │  │
+│  │  │  ┌────────────────────────────────────────┐  │  │  │
+│  │  │  │ 4. LLM: 방대한 텍스트로 다음 토큰 예측  │  │  │  │
+│  │  │  └────────────────────────────────────────┘  │  │  │
+│  │  └──────────────────────────────────────────────┘  │  │
+│  └────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────┘
+</code></pre></div>
+<h4>① AI (Artificial Intelligence, 인공지능) — 가장 넓은 목표</h4>
+<ul>
+<li>인간의 학습·추론·지각·언어 이해 같은 지적 능력을 컴퓨터로 구현하려는 <strong>분야 전체</strong>를 뜻합니다.</li>
+<li><strong>중요한 포인트:</strong> AI라고 해서 전부 데이터를 학습하는 것은 아닙니다! 1950~1980년대의 체스 프로그램이나 병원 진단용 전문가 시스템처럼, <strong>사람이 규칙을 직접 코딩한 '규칙 기반(Symbolic) AI'</strong>도 엄연히 AI에 포함됩니다.</li>
+<li>보통 한 가지 특화된 일만 잘하는 AI(알파고, 스팸 필터, 번역기)를 <strong>약인공지능(Narrow AI / Weak AI)</strong>, 인간처럼 분야를 가리지 않고 범용적으로 사고하는 가상의 AI를 <strong>강인공지능(General AI / AGI)</strong>이라고 분류합니다.</li>
+</ul>
+<h4>② 머신러닝 (Machine Learning, 기계학습) — 패러다임의 역전</h4>
+<p>1959년 아서 사무엘(Arthur Samuel)은 머신러닝을 <em>"컴퓨터에 명시적으로 프로그래밍하지 않고도 학습할 수 있는 능력을 주는 연구 분야"</em>라고 정의했습니다. 전통 프로그래밍과 머신러닝의 결정적 차이는 <strong>무엇을 입력하고 무엇을 얻는가</strong>가 뒤집힌다는 점입니다.</p>
+<ul>
+<li><strong>전통 프로그래밍:</strong> <code>데이터</code> + <strong><code>사람이 짠 규칙(코드)</code></strong> → <code>결과(정답)</code></li>
+<li><strong>머신러닝:</strong> <code>데이터</code> + <strong><code>정답(또는 데이터 구조)</code></strong> → <strong><code>기계가 찾아낸 규칙(모델)</code></strong></li>
+</ul>
+<p>예를 들어 스팸 메일을 거르고 싶을 때, 전통 프로그래밍에서는 개발자가 <code>if "무료" in text and "당첨" in text: return "스팸"</code>처럼 조건을 직접 씁니다. 반면 머신러닝에서는 스팸 메일 1만 통과 정상 메일 1만 통을 기계에 넣어 주고, <em>"스팸과 정상을 가장 잘 가르는 단어별 가중치 규칙을 네가 직접 찾아내라"</em>고 시킵니다.</p>
+<h4>③ 딥러닝 (Deep Learning, 심층학습) — 특징 공학의 해방</h4>
+<p>그렇다면 머신러닝이 이미 있는데 왜 굳이 <strong>딥러닝</strong>이 따로 필요했을까요? 전통 머신러닝(선형회귀, 로지스틱 회귀, 결정트리, 나이브 베이즈 등)에는 치명적인 병목이 하나 있었습니다. 바로 <strong>특징 공학(Feature Engineering)</strong>입니다.</p>
+<ul>
+<li>표 데이터(예: 승객 나이, 성별, 요금)에서는 열(Column) 하나하나가 이미 깔끔한 특징(Feature)이라 전통 머신러닝이 매우 잘 작동합니다.</li>
+<li>하지만 <strong>이미지(수백만 개의 픽셀 숫자)</strong>나 <strong>자연어 문장(수백 개의 단어 흐름)</strong>에서는 무엇이 중요한 특징인지 사람이 일일이 정의할 수 없습니다. 고양이 사진에서 "귀의 뾰족한 각도", "수염의 길이"를 픽셀 좌표로 수식화하는 건 불가능에 가깝습니다.</li>
+</ul>
+<p><strong>딥러닝</strong>은 뇌의 신경세포(뉴런) 연결에서 영감을 받은 <strong>인공신경망(Artificial Neural Network)을 여러 층(Deep Layers)으로 깊게 쌓아 올려</strong>, 원본 데이터를 넣으면 앞쪽 층이 단순한 패턴(선·모서리, 단어 조합)을 잡고, 뒤쪽 층이 갈수록 추상적인 개념(고양이 얼굴, 문장의 의도와 비꼬는 뉘앙스)을 <strong>스스로 추출(표현 학습, Representation Learning)</strong>하게 만든 기술입니다.</p>
+<h4>④ LLM (Large Language Model, 거대 언어 모델) — 규모가 낳은 범용성</h4>
+<p>딥러닝 모델 중에서도 <strong>인간의 언어(텍스트 시퀀스)</strong>를 다루기 위해 트랜스포머(Transformer) 같은 대규모 신경망을 사용하고, 수십억~수천억 개의 파라미터와 수조 개의 텍스트 토큰으로 학습시킨 모델이 <strong>LLM</strong>입니다.</p>
+<p>단순히 "크기가 큰 언어 모델"이라서 특별한 게 아닙니다. 모델 크기와 데이터, 연산량을 일정 임계점 이상으로 키웠더니, <strong>특정 작업(번역·요약·코딩)을 따로 가르치지 않았는데도 문맥만 주면 척척 해내는 범용 능력</strong>이 나타났기 때문에 오늘날 AI의 중심이 된 것입니다.</p>
+<hr/>
+<h3>3-2. 머신러닝 학습 패러다임 완전 정리 <em>(인공지능의 활용 7주)</em></h3>
+<p>김지능이 LLM의 학습 방식을 설계하려면, 먼저 머신러닝이 데이터를 다루는 대표적인 패러다임들을 정확히 구별할 줄 알아야 합니다. <em>(이 구분은 「인공지능의 활용」 기말 OMR과 「데이터분석개론」에서 가장 기본이자 핵심으로 반복 출제되는 뼈대입니다!)</em></p>
+<h4>① 지도학습 (Supervised Learning) — "정답지(<code>y</code>)를 보고 배우는 공부"</h4>
+<p>지도학습에서는 모든 학습 데이터에 <strong>입력(<code>X</code>, 특징/독립변수)</strong>과 <strong>정답(<code>y</code>, 라벨/종속변수)</strong>이 쌍으로 주어집니다. 모델의 목표는 <code>X</code>를 넣었을 때 실제 정답 <code>y</code>에 최대한 가까운 예측값 <code>ŷ = f(X)</code>를 내놓도록 내부 숫자를 조정하는 것입니다.</p>
+<p>지도학습은 <strong>정답 <code>y</code>가 어떤 종류의 값인가</strong>에 따라 두 갈래로 나뉩니다.</p>
+<ol>
+<li><strong>회귀 (Regression) — 정답이 '연속된 숫자(수치)'일 때</strong>
+   - <strong>질문 형태:</strong> "얼마일까?", "몇 점일까?", "몇 도일까?"
+   - <strong>특징:</strong> 출력값이 <code>120.5</code>, <code>3,450,000</code>처럼 끊어지지 않고 이어지는 실수값입니다. 예측이 실제값과 <strong>얼마나 가까이 맞혔는지(오차 거리, 예: RMSE, <code>R²</code>)</strong>로 채점합니다.
+   - <strong>실습 연결:</strong> 나이·BMI·흡연 여부로 의료보험료를 예측하는 <code>insurance.csv</code> 선형회귀, 연비·토크로 중고차 판매가격을 예측하는 <code>car.csv</code> 랜덤포레스트 회귀, 공분산·상관계수·회귀직선.</li>
+<li><strong>분류 (Classification) — 정답이 '정해진 범주(카테고리/클래스)'일 때</strong>
+   - <strong>질문 형태:</strong> "A인가 B인가?", "어느 그룹에 속하는가?"
+   - <strong>특징:</strong> 출력값이 미리 정해진 선택지 중 하나입니다.<ul>
+<li><strong>이진 분류(Binary Classification):</strong> 선택지가 2개 (예: 타이타닉 생존 <code>1</code> vs 사망 <code>0</code>, 스팸 <code>1</code> vs 정상 <code>0</code>).</li>
+<li><strong>다중 분류(Multi-class Classification):</strong> 선택지가 3개 이상 (예: 손글씨 <code>0~9</code> 중 하나, 소득 구간 상/중/하, <strong>그리고 어휘 사전 5만 개 토큰 중 다음에 올 1개 고르기!</strong>).</li>
+<li><strong>실습 연결:</strong> 타이타닉 생존 예측 로지스틱 회귀·KNN·결정트리, 스팸 문자 나이브 베이즈 분류, 혼동행렬과 정확도·정밀도·재현율.</li>
+</ul>
+</li>
+</ol>
+<h4>② 비지도학습 (Unsupervised Learning) — "정답지 없이 스스로 구조를 찾는 공부"</h4>
+<p>비지도학습에는 <strong>정답 라벨 <code>y</code>가 아예 없습니다.</strong> 오직 입력 데이터 <code>X</code>만 잔뜩 주어집니다. 모델은 "무엇이 정답인지" 모른 채 데이터끼리의 거리, 밀도, 유사성만 보고 숨은 패턴을 찾아냅니다.</p>
+<ul>
+<li><strong>군집 (Clustering):</strong> 비슷한 성격을 가진 데이터끼리 몇 개의 덩어리(Cluster)로 묶는 작업입니다.</li>
+<li><strong>중요한 포인트:</strong> 모델은 데이터를 <code>군집 0</code>, <code>군집 1</code>, <code>군집 2</code>라고 번호만 붙여 줄 뿐, 각 군집이 "VIP 고액 고객층"인지 "1등석 여성 승객 그룹"인지 이름은 붙여 주지 않습니다. 그래서 군집화가 끝나면 <strong>반드시 사람이 각 군집의 평균값과 인원 분포를 확인하고 의미를 해석</strong>해야 합니다!</li>
+<li><strong>실습 연결:</strong> 고객 세분화 K-means, 생존 정답 열을 떼어낸 Titanic 승객 군집화 및 특성 설명, 두 점의 거리와 중심 갱신 손계산.</li>
+<li><em>(참고)</em> 데이터의 열(차원)을 압축하는 <strong>차원 축소(PCA 등)</strong>나 평소와 동떨어진 데이터를 찾는 <strong>이상치 탐지</strong>도 비지도학습에 속합니다.</li>
+</ul>
+<h4>③ 강화학습 (Reinforcement Learning) — "시행착오와 보상으로 배우는 공부"</h4>
+<p>매 순간 정답을 알려 주지는 않지만, 에이전트가 환경 속에서 행동을 선택하면 나중에 <strong>보상(Reward) 또는 벌점</strong>을 받습니다. 누적 보상을 최대화하는 행동 전략(Policy)을 스스로 터득합니다. 체스·바둑 AI에 쓰이며, 우리 커리큘럼 <strong>시즌 5(22~23강 RLHF·RLVR)</strong>에서 LLM을 인간 친화적이고 논리적인 추론 모델로 키울 때 다시 화려하게 등장합니다.</p>
+<h4>④ 자기지도학습 (Self-Supervised Learning) — LLM을 탄생시킨 천재적 발명!</h4>
+<p>여기서 김지능은 엄청난 난관과 돌파구를 동시에 마주합니다.
+- <strong>난관:</strong> 지도학습은 성능이 확실하지만, 사람이 데이터마다 정답 라벨 <code>y</code>를 달아 주어야 합니다. 인터넷에 있는 책과 웹 문서 수조 단어에 사람이 일일이 정답을 달아 줄 수는 없습니다. 반대로 비지도학습은 라벨은 필요 없지만, 문장을 생성하는 정교한 능력을 가르치기 어렵습니다.
+- <strong>돌파구 (자기지도학습):</strong> <strong>"데이터의 일부를 가려 놓고, 나머지 부분으로 가린 부분을 맞히게 하면 어떨까?"</strong>
+  - 문장 <code>"오늘 점심은 김치찌개를 먹었다"</code>가 있을 때, 사람이 아무 라벨도 붙이지 않았지만 문장 자체를 쪼개면 앞부분이 입력 <code>X</code>, 바로 다음 조각이 정답 <code>y</code>가 됩니다!
+  - 즉, <strong>데이터 수집은 비지도학습처럼 공짜(무라벨 텍스트 그대로)</strong>인데, <strong>학습과 채점은 지도학습처럼 100% 명확한 정답</strong>을 갖는 하이브리드 방식입니다. 이 발명 덕분에 인류가 기록한 거의 모든 텍스트가 곧바로 LLM의 학습 문제집이 될 수 있었습니다.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>학습 패러다임</th>
+<th>정답 라벨(<code>y</code>)</th>
+<th>핵심 목표</th>
+<th>대표 예시 (머신러닝과 LLM)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>지도학습 · 회귀</strong></td>
+<td>있음 (연속 수치)</td>
+<td>입력 → 연속 숫자 예측</td>
+<td>보험료 예측(<code>insurance.csv</code>), 중고차 가격(<code>car.csv</code>)</td>
+</tr>
+<tr>
+<td><strong>지도학습 · 분류</strong></td>
+<td>있음 (이산 범주)</td>
+<td>입력 → 정해진 클래스 판별</td>
+<td>타이타닉 생존(<code>Logistic</code>, <code>KNN</code>, <code>Tree</code>), 스팸 분류(<code>NB</code>)</td>
+</tr>
+<tr>
+<td><strong>비지도학습 · 군집</strong></td>
+<td><strong>없음</strong></td>
+<td>데이터 유사도로 그룹 묶기</td>
+<td>고객 군집화(<code>K-means</code>), 정답 뗀 타이타닉 승객 분류</td>
+</tr>
+<tr>
+<td><strong>자기지도학습 (LLM)</strong></td>
+<td><strong>텍스트 자체가 정답</strong></td>
+<td>앞 문맥 → 다음 토큰 확률 예측</td>
+<td><strong>김지능의 35B LLM 사전학습</strong></td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h3>3-3. 「다음 토큰 예측」의 수학적 정의와 '압축 = 이해' 원리</h3>
+<p>이제 김지능이 확정하려는 핵심 문제 정의를 수학 기호 한 줄로 적어 봅시다.</p>
+<p>어떤 문장이 토큰(글자 또는 단어 조각 — 3강에서 정식 정의)의 나열 <code>(t₁, t₂, …, tₙ)</code>으로 이루어져 있을 때, 언어 모델이 푸는 문제는 단 하나입니다.</p>
+<p>$<code>P(tₙ₊₁ │ t₁, t₂, …, tₙ)</code>$</p>
+<p>기호가 낯설어 보일 뿐, 한국어로 번역하면 아주 쉽습니다.
+- 세로 막대 <code>|</code>는 <strong>"~가 주어졌을 때(조건부)"</strong>라는 뜻입니다.
+- 즉, <strong>"지금까지 토큰 <code>t₁</code>부터 <code>tₙ</code>까지 순서대로 나왔다는 조건 아래에서, 바로 다음 자리에 올 토큰 <code>tₙ₊₁</code>이 어휘 사전 속 각 단어일 확률을 전부 계산하라"</strong>는 뜻입니다.</p>
+<p>이때 모델이 내놓는 결과는 단어 1개가 아니라 <strong>어휘 사전(Vocabulary) 전체에 걸친 확률 분포(Probability Distribution)</strong>이며, 두 가지 수학 규칙을 반드시 만족해야 합니다.
+1. 어휘 사전에 등록된 모든 후보 토큰 <code>w</code>에 대해 <code>0 ≤ P(w │ t₁, …, tₙ) ≤ 1</code>
+2. 어휘 사전 전체 <code>V</code>개 토큰의 확률을 모두 더하면 정확히 <code>1</code> (<code>100%</code>):
+   $<code>Σ(w ∈ V) P(w │ t₁, …, tₙ) = 1</code>$</p>
+<h4>잠깐, 정말로 "다음 단어 1개 맞히기"만 잘하면 지능이 생기나요?</h4>
+<p>처음 이 원리를 접하는 사람들은 거의 예외 없이 고개를 갸웃합니다. <em>"그건 그냥 스마트폰 키보드 자동완성(Autocomplete) 아니야? 어떻게 자동완성이 코딩을 하고 수학 문제를 풀지?"</em></p>
+<p>이 의문을 깨뜨리는 것이 현대 LLM을 관통하는 가장 중요한 통찰입니다. <strong>다음 토큰을 '대충' 맞히는 건 자동완성이지만, 다음 토큰을 '극한까지 정확하게' 맞히려면 세상의 원리를 이해하지 않고는 불가능하기 때문</strong>입니다.</p>
+<p>세 가지 문장의 빈칸(다음 토큰)을 직접 맞혀 보세요.</p>
+<ol>
+<li><strong>지식과 기억:</strong> <code>"대한민국의 초대 대통령은 "</code> → 다음 토큰으로 <code>"이승만"</code>에 높은 확률을 주려면 한국 현대사 지식을 내부에 저장하고 있어야 합니다.</li>
+<li><strong>논리와 추론:</strong> <code>"철수는 민수보다 키가 크고, 민수는 영희보다 키가 크다. 셋 중 가장 키가 작은 사람은 "</code> → 다음 토큰으로 <code>"영희"</code>를 정확히 맞히려면 단순 암기가 아니라 <strong>대소 관계의 추이율(<code>A &gt; B &gt; C ⇒ C</code>가 최소)</strong>을 문맥 속에서 계산해 내야 합니다.</li>
+<li><strong>프로그래밍과 문맥 추적:</strong>
+<div class="highlight"><pre><span></span><code><span class="n">prices</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">2500</span><span class="p">,</span> <span class="mi">1500</span><span class="p">]</span>
+<span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">total</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">prices</span><span class="p">))</span>  <span class="c1"># 출력 결과:</span>
+</code></pre></div>
+   이 코드 뒤에 올 다음 토큰 <code>"1666.66..."</code>을 맞히려면 Python 문법, <code>sum()</code>과 <code>len()</code>의 의미, 그리고 나눗셈 연산까지 머릿속에서 시뮬레이션할 수 있어야 합니다.</li>
+</ol>
+<p>OpenAI 공동창업자 일야 수츠케버(Ilya Sutskever)는 이 현상을 <strong>"다음 토큰을 더 정확하게 예측한다는 것은 곧 데이터를 더 깊이 압축하는 것이며, 완벽한 압축은 곧 이해(Understanding)다"</strong>라고 설명했습니다. 예를 들어 추리소설의 마지막 문장 <code>"그리하여 마침내 범인의 정체가 밝혀졌다. 범인은 바로 "</code> 뒤에 올 이름을 맞히려면, 앞선 300페이지의 모든 알리바이와 단서를 종합해 추론해야만 오차(손실)를 줄일 수 있습니다.</p>
+<p>즉, <strong>「다음 토큰 예측」은 겉으로 보기엔 가장 단순한 단일 목표이지만, 그 목표를 완벽하게 달성하려는 압력 자체가 모델 내부에 문법·지식·논리·코딩·추론 회로를 자라나게 만드는 엔진</strong>인 셈입니다.</p>
+<hr/>
+<h2 id="section-3">④ 직접 실험 — 작은 숫자와 손계산으로 체감하는 3가지 실험</h2>
+<p>개념을 눈으로만 읽으면 시험장에서나 코드 앞에서 금방 헷갈립니다. 김지능과 함께 아주 작은 가상 데이터로 세 가지 실험을 직접 손으로 계산해 봅시다.</p>
+<h3>실험 A. 미니 데이터 표 하나로 4가지 문제 정의 해부하기</h3>
+<p>우리 강의 전체를 관통할 <strong>미니 문자 메시지 표(5행)</strong>와 <strong>미니 Titanic 승객 표(4행)</strong>를 상상해 봅시다.</p>
+<p><strong>[표 1] 미니 문자 메시지 데이터 (5행)</strong></p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: center;">행 번호</th>
+<th>메시지 본문 (<code>text</code>)</th>
+<th style="text-align: center;">글자 수 (<code>len</code>)</th>
+<th style="text-align: center;">느낌표 수 (<code>excl</code>)</th>
+<th style="text-align: center;">스팸 여부 (<code>spam</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">0</td>
+<td><code>"무료 당첨 지금 클릭!!"</code></td>
+<td style="text-align: center;">13</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;"><code>1</code> (스팸)</td>
+</tr>
+<tr>
+<td style="text-align: center;">1</td>
+<td><code>"오늘 점심 김치찌개 어때?"</code></td>
+<td style="text-align: center;">14</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;"><code>0</code> (정상)</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td><code>"긴급 대출 최저금리 승인!!!"</code></td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;"><code>1</code> (스팸)</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td><code>"팀플 자료 6시까지 공유할게"</code></td>
+<td style="text-align: center;">15</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;"><code>0</code> (정상)</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td><code>"특가 할인 쿠폰 즉시 지급!"</code></td>
+<td style="text-align: center;">15</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;"><code>1</code> (스팸)</td>
+</tr>
+</tbody>
+</table></div>
+<p>같은 데이터를 앞에 두고도 <strong>어떻게 문제를 정의하느냐</strong>에 따라 전혀 다른 모델이 됩니다.</p>
+<ol>
+<li><strong>지도학습 · 분류 문제로 정의할 때:</strong>
+   - 입력 <code>X</code>: <code>text</code> (또는 <code>len</code>, <code>excl</code>), 정답 <code>y</code>: <code>spam</code> (<code>0</code> 또는 <code>1</code>)
+   - 모델의 출력: 새 메시지 <code>"무료 쿠폰 클릭!"</code> → <code>스팸(1)</code> 확률 <code>0.94</code> → <strong>스팸으로 판정</strong></li>
+<li><strong>지도학습 · 회귀 문제로 정의할 때 (예: Titanic 대신 요금/점수 예측):</strong>
+   - 만약 열에 <code>전송비용(원)</code> 같은 연속 숫자가 정답 <code>y</code>라면, 입력 <code>len=15</code>를 넣고 <strong><code>18.4원</code></strong> 같은 실수값을 예측</li>
+<li><strong>비지도학습 · 군집 문제로 정의할 때:</strong>
+   - <strong><code>spam</code> 열(정답)을 지워 버립니다!</strong> 오직 <code>len</code>과 <code>excl</code> 같은 특징 <code>X</code>만 남깁니다.
+   - 모델은 느낌표가 많고 광고어가 섞인 <code>0, 2, 4번 행</code>을 <strong>군집 A</strong>, 일상 대화인 <code>1, 3번 행</code>을 <strong>군집 B</strong>로 묶어 줍니다. 이후 사람이 각 군집의 특징을 보고 <em>"군집 A는 홍보성 문자 집단이구나"</em>라고 해석합니다.</li>
+<li><strong>LLM · 다음 토큰 예측 문제로 정의할 때:</strong>
+   - 표의 열 구분조차 필요 없습니다. 그냥 텍스트로 이어서 넣습니다:
+     <code>"메시지: 무료 쿠폰 클릭! 판별(스팸/정상): "</code>
+   - 모델은 다음 토큰 후보 중 <strong><code>스팸</code>(91%)</strong>, <code>정상</code>(7%), <code>기타</code>(2%)를 계산해 <strong><code>스팸</code></strong>을 출력합니다!
+   - 똑같은 모델에 이번엔 <code>"메시지: 오늘 점심 김치찌개 어때? 영어로 번역: "</code>을 넣으면 <strong><code>How about kimchi stew for lunch today?</code></strong>를 한 토큰씩 이어 씁니다. <strong>모델을 새로 만들지 않았는데 문제 자체가 바뀐 것</strong>입니다!</li>
+</ol>
+<hr/>
+<h3>실험 B. 문장 1개에서 자기지도학습 문제집이 몇 개 생성될까? (손계산)</h3>
+<p>자기지도학습이 왜 그토록 강력한지 직접 세어 봅시다. 어휘 단위가 띄어쓰기라고 가정하고 아래 <strong>6개 토큰짜리 문장 1개</strong>를 수집했다고 합시다.</p>
+<blockquote>
+<p>원문: <code>["김지능은", "직접", "언어", "모델을", "만든다", "."]</code></p>
+</blockquote>
+<p>이 문장 단 하나에서 사람이 손 하나 까딱하지 않고 자동으로 만들어지는 <code>(입력 X → 정답 y)</code> 학습 문제는 몇 개일까요? <strong>총 <code>6 - 1 = 5</code>개</strong>입니다!</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: center;">학습 샘플 번호</th>
+<th>모델에게 주는 입력 (<code>X</code>)</th>
+<th style="text-align: center;">모델이 맞혀야 할 정답 (<code>y</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">샘플 1</td>
+<td><code>["김지능은"]</code></td>
+<td style="text-align: center;"><code>"직접"</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">샘플 2</td>
+<td><code>["김지능은", "직접"]</code></td>
+<td style="text-align: center;"><code>"언어"</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">샘플 3</td>
+<td><code>["김지능은", "직접", "언어"]</code></td>
+<td style="text-align: center;"><code>"모델을"</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">샘플 4</td>
+<td><code>["김지능은", "직접", "언어", "모델을"]</code></td>
+<td style="text-align: center;"><code>"만든다"</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">샘플 5</td>
+<td><code>["김지능은", "직접", "언어", "모델을", "만든다"]</code></td>
+<td style="text-align: center;"><code>"."</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>일반화하면, 길이 <code>L</code>짜리 문장 하나에서 <strong><code>L - 1</code>개의 정답 있는 학습 문제</strong>가 공짜로 쏟아져 나옵니다. 책 한 권이 약 10만 토큰이라면 책 한 권만으로 <strong>99,999개의 지도학습급 문제</strong>가 생기고, 1조 토큰 코퍼스라면 <strong>1조 번의 예측과 채점</strong>을 시킬 수 있습니다. 이것이 수작업 라벨링에 의존하는 전통 지도학습이 절대 따라올 수 없는 규모의 비밀입니다.</p>
+<hr/>
+<h3>실험 C. 문맥이 확률 분포를 뒤집는 순간 &amp; 자기회귀(Autoregressive) 루프 추적</h3>
+<p>이번에는 어휘 사전이 아주 작아서 후보 토큰이 4개뿐인 초소형 모델 <code>M</code>으로 두 가지 문맥을 비교해 봅시다.</p>
+<h4>케이스 1: 동음이의어 <code>"사과"</code> — 앞 문맥 1단어가 확률을 완전히 뒤집는다</h4>
+<ul>
+<li><strong>입력 1:</strong> <code>"나는 빨간 사과를 깎아 먹었다. 여기서 사과는 영어로:"</code></li>
+<li><code>P(apple │ 입력 1) = 0.89</code></li>
+<li><code>P(apology │ 입력 1) = 0.06</code></li>
+<li><code>P(fruit │ 입력 1) = 0.04</code></li>
+<li><code>P(other │ 입력 1) = 0.01</code></li>
+<li><em>(확률 합 검증: <code>0.89 + 0.06 + 0.04 + 0.01 = 1.00</code> ✓)</em></li>
+<li><strong>입력 2:</strong> <code>"나는 늦어서 친구에게 진심으로 사과했다. 여기서 사과는 영어로:"</code></li>
+<li><code>P(apple │ 입력 2) = 0.04</code></li>
+<li><code>P(apology │ 입력 2) = 0.91</code></li>
+<li><code>P(fruit │ 입력 2) = 0.01</code></li>
+<li><code>P(other │ 입력 2) = 0.04</code></li>
+<li><em>(확률 합 검증: <code>0.04 + 0.91 + 0.01 + 0.04 = 1.00</code> ✓)</em></li>
+</ul>
+<p>단순히 <code>"사과 → apple"</code>이라고 사전에 적어 두면 입력 2에서 100% 틀립니다. 바로 직전 단어 하나만 보는 게 아니라 <strong>입력 문장 전체 <code>(t₁, t₂, …, tₙ)</code>를 조건으로 삼아 확률을 계산</strong>하기 때문에 <code>"깎아 먹었다"</code>와 <code>"진심으로"</code>라는 문맥이 확률 분포를 정반대로 뒤집는 것입니다. <em>(앞선 모든 단어의 문맥을 어떻게 참조하는지가 나중에 12강 </em><em>Attention</em><em>의 핵심이 됩니다!)</em></p>
+<h4>케이스 2: 자기회귀(Autoregressive) 생성 3스텝 추적</h4>
+<p>모델은 한 번에 토큰 <strong>딱 1개</strong>만 예측합니다. 그럼 긴 답변은 어떻게 만들까요? <strong>방금 자신이 뱉은 토큰을 입력 끝에 그대로 덧붙여 다시 자기 자신에게 입력하는 루프</strong>를 돌립니다. 자기 자신의 과거 출력을 다시 입력으로 삼는다는 뜻에서 이를 <strong>자기회귀 생성(Autoregressive Generation)</strong>이라고 부릅니다.</p>
+<ul>
+<li><strong>초기 입력:</strong> <code>["질문:", "한국의", "수도는?", "답변:"]</code> (길이 4)</li>
+<li><strong>Step 1:</strong> 길이 4 입력 → 확률 분포 계산 → 1위 <strong><code>"서울"</code> (0.84)</strong> 선택<br/>
+    → 누적 입력: <code>["질문:", "한국의", "수도는?", "답변:", "서울"]</code> (길이 5)</li>
+<li><strong>Step 2:</strong> 길이 5 입력 → 확률 분포 계산 → 1위 <strong><code>"입니다"</code> (0.76)</strong> 선택<br/>
+    → 누적 입력: <code>["질문:", "한국의", "수도는?", "답변:", "서울", "입니다"]</code> (길이 6)</li>
+<li><strong>Step 3:</strong> 길이 6 입력 → 확률 분포 계산 → 1위 <strong><code>"."</code> (0.89)</strong> 선택<br/>
+    → 누적 입력: <code>["질문:", "한국의", "수도는?", "답변:", "서울", "입니다", "."]</code> (길이 7)</li>
+<li><strong>Step 4:</strong> 길이 7 입력 → 확률 분포 계산 → 1위 <strong><code>"&lt;EOS&gt;"</code> (0.95)</strong> 선택 → <strong>생성 종료!</strong></li>
+</ul>
+<p>여기서 <strong>중요한 공학적 복선</strong> 하나를 미리 발견해 둡시다!
+답변이 100토큰이면 모델 전체를 <strong>100번</strong> 호출해야 하고, 매번 입력 길이가 1개씩 길어집니다. ChatGPT나 Claude가 답변을 한꺼번에 짠! 하고 띄우지 않고 <strong>타자기처럼 한 조각씩 스트리밍으로 출력하는 이유</strong>가 바로 이 자기회귀 루프 때문입니다! <em>(이 반복 연산을 어떻게 최적화하느냐가 26~27강 Prefill·Decode·KV Cache의 핵심 주제입니다.)</em></p>
+<hr/>
+<h2 id="section-4">⑤ 실제 구현 — Python 작업환경에서 비교하는 전통 ML vs 실제 LLM</h2>
+<p>이제 김지능의 Jupyter Notebook 화면으로 돌아와, 실제 코드 수준에서 <strong>전통 머신러닝 파이프라인(scikit-learn)</strong>과 <strong>실제 LLM 추론 파이프라인</strong>이 어떻게 생겼고 어디가 닮았는지 확인해 봅시다.</p>
+<h3>5-1. 전통 머신러닝 표준 코드 뼈대</h3>
+<p>앞으로 우리가 2~9강에서 만날 선형회귀, 로지스틱 회귀, KNN, 결정트리, 랜덤포레스트, 나이브 베이즈는 알고리즘 이름은 달라도 scikit-learn에서 쓰는 코드 뼈대가 놀랄 만큼 똑같습니다.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># [전통 지도학습 머신러닝의 표준 4단계 — Python / scikit-learn]</span>
+
+<span class="c1"># 1. 데이터 준비 및 학습용 / 평가용 분리 (미리 못 본 데이터로 공정하게 채점하기 위해)</span>
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+
+<span class="c1"># 2. 문제 정의에 맞는 모델 선택 (회귀 vs 분류)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">()</span>   <span class="c1"># 회귀라면 LinearRegression() 등</span>
+
+<span class="c1"># 3. 학습 (데이터 X와 정답 y에서 패턴/규칙을 스스로 찾기)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+
+<span class="c1"># 4. 추론 및 채점 (새 데이터 X_test에 대한 예측값 생성)</span>
+<span class="n">y_pred</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
+</code></pre></div>
+<p><em>(비지도학습인 <code>KMeans</code>는 정답 <code>y</code>가 없으므로 <code>model.fit(X)</code>처럼 <code>X</code>만 넘겨 준다는 점이 유일하고 결정적인 차이입니다!)</em></p>
+<h3>5-2. 실제 LLM 추론의 표준 코드 뼈대</h3>
+<p>이제 실제 LLM(예: Llama, Qwen, GPT 계열)이 사용자의 프롬프트를 받아 답변을 생성하는 전체 흐름을 봅시다.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># [실제 LLM의 자기회귀 생성 파이프라인 — 개념 코드]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">generate_response</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">max_new_tokens</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="c1"># 1단계: 문자열을 컴퓨터가 읽는 숫자 ID 목록으로 변환 (2~3강에서 구현!)</span>
+    <span class="n">token_ids</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_new_tokens</span><span class="p">):</span>
+        <span class="c1"># 2단계: 현재까지의 토큰 ID 전체를 신경망에 통과시켜</span>
+        <span class="c1">#        어휘 사전 전체(예: 50,000개)에 대한 다음 토큰 확률 분포 계산 (4~15강!)</span>
+        <span class="n">probs</span> <span class="o">=</span> <span class="n">llm_model</span><span class="o">.</span><span class="n">predict_next_token_probs</span><span class="p">(</span><span class="n">token_ids</span><span class="p">)</span>
+
+        <span class="c1"># 3단계: 확률 분포에서 다음 토큰 ID 1개 선택 (26강: Greedy / Top-K / Top-P)</span>
+        <span class="n">next_id</span> <span class="o">=</span> <span class="n">sample_from_distribution</span><span class="p">(</span><span class="n">probs</span><span class="p">)</span>
+
+        <span class="c1"># 4단계: 종료 토큰(&lt;EOS&gt;)이 나오면 답변 완료!</span>
+        <span class="k">if</span> <span class="n">next_id</span> <span class="o">==</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">eos_token_id</span><span class="p">:</span>
+            <span class="k">break</span>
+
+        <span class="c1"># 5단계: 방금 뽑은 토큰을 입력 끝에 이어 붙이고 다음 스텝 반복</span>
+        <span class="n">token_ids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">next_id</span><span class="p">)</span>
+
+    <span class="c1"># 6단계: 완성된 숫자 ID 목록을 다시 사람이 읽는 문자열로 복원</span>
+    <span class="k">return</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">token_ids</span><span class="p">)</span>
+</code></pre></div>
+<h3>5-3. 초소형 실험과 실제 대규모 LLM의 스케일 차이</h3>
+<p>우리가 4절에서 손으로 계산할 때는 후보 토큰이 4개뿐이었지만, 실제 현대 LLM에서는 숫자의 규모만 어마어마하게 커질 뿐 <strong>구조는 100% 동일</strong>합니다.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th style="text-align: center;">오늘 손계산 미니 모델</th>
+<th style="text-align: center;">실제 상용 / 김지능 목표 모델 (35B)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>어휘 사전 크기 (<code>V</code>)</td>
+<td style="text-align: center;">4개</td>
+<td style="text-align: center;">약 <strong>32,000 ~ 152,000개</strong> 토큰</td>
+</tr>
+<tr>
+<td>매 스텝 계산하는 확률 수</td>
+<td style="text-align: center;">4개</td>
+<td style="text-align: center;">매 글자 조각마다 <strong>최대 15만 개</strong> 후보 확률 동시 계산</td>
+</tr>
+<tr>
+<td>모델 파라미터 수</td>
+<td style="text-align: center;">개념만 존재</td>
+<td style="text-align: center;"><strong>350억 개 (35B)</strong> 숫자</td>
+</tr>
+<tr>
+<td>학습 데이터 크기</td>
+<td style="text-align: center;">문장 1개 (샘플 5개)</td>
+<td style="text-align: center;"><strong>수조(Trillion) 개</strong> 토큰</td>
+</tr>
+<tr>
+<td>500토큰 답변 생성 시 호출 횟수</td>
+<td style="text-align: center;">3번</td>
+<td style="text-align: center;"><strong>500번</strong> 자기회귀 반복</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2 id="section-5">⑥ 의사결정 — 김지능의 1강 공식 설계서 &amp; 흔한 오해 3가지 격파</h2>
+<h3>6-1. 김지능의 1강 의사결정 기록 (ADR #01)</h3>
+<p>김지능 씨는 노트를 덮기 전, 앞으로 29강 동안 흔들리지 않을 첫 번째 설계 결정을 공식 기록했습니다.</p>
+<ul>
+<li><strong>결정 1 (범위 확정):</strong> 시각·운동·감정 전체를 흉내 내는 대신, <strong>텍스트를 입력받아 텍스트를 출력하는 언어 모델(LLM)</strong>을 목표로 삼는다.</li>
+<li><strong>결정 2 (구현 패러다임):</strong> 사람이 규칙을 짜는 대신 <strong>딥러닝 기반 자기지도학습</strong>을 채택한다.</li>
+<li><strong>결정 3 (단일 수학 목표):</strong> 번역·요약·질의응답·코딩을 개별 모델로 나누지 않고, 오직 <strong>「다음 토큰 예측: <code>P(tₙ₊₁ │ t₁, …, tₙ)</code>」</strong> 하나의 문제로 통일한다.</li>
+<li><strong>선택 이유:</strong>
+  1. 데이터 자체에서 <code>(X, y)</code> 정답 쌍이 무한히 자동 생성되므로 수작업 라벨링의 한계를 돌파할 수 있다.
+  2. 다음 토큰 오차를 극한으로 줄이는 과정에서 문법·지식·논리·코딩이 하나의 모델 안에 자연스럽게 압축된다.</li>
+<li><strong>감수하는 트레이드오프(나중에 해결할 숙제):</strong>
+  1. 한 번에 토큰 1개씩 순차 생성하므로 긴 답변일수록 계산량이 커진다 → <strong>26~27강(KV Cache·추론 최적화)</strong>에서 해결 예정.
+  2. "그럴듯한 다음 단어"를 확률적으로 이어 붙이는 구조라, 모르는 사실도 그럴듯하게 지어낼 위험(환각)이 태생적으로 존재한다 → <strong>22·25·30강(Alignment·평가·RAG)</strong>에서 해결 예정.</li>
+</ul>
+<h3>6-2. 입문자가 가장 많이 빠지는 오해 3가지 (시험·면접 단골 함정)</h3>
+<ul>
+<li><strong>오해 1: "LLM은 거대한 검색엔진처럼 정답 문장을 데이터베이스에 저장해 두고 꺼내오는 것이다."</strong></li>
+<li><strong>진실:</strong> 모델 파일 안에는 원문 문서나 검색 DB가 들어 있지 않습니다. 오직 학습 과정에서 조정된 <strong>숫자(파라미터)</strong>들만 들어 있고, 매 질문마다 그 숫자들을 곱하고 더해 <strong>다음 토큰 확률을 실시간으로 새로 계산</strong>합니다. 그래서 한 번도 본 적 없는 새로운 문장 조합도 창작할 수 있고, 반대로 없는 사실을 그럴듯하게 지어내는 환각(Hallucination)도 일어납니다.</li>
+<li><strong>오해 2: "LLM이 만능이니까 전통 머신러닝(회귀·분류·군집)은 이제 쓸모없다."</strong></li>
+<li><strong>진실:</strong> 전혀 아닙니다! 엑셀/CSV 형태의 정형 표 데이터(보험료 예측, 중고차 가격, 대출 심사, 고객 군집화, 공정 이상 탐지)에서는 선형/로지스틱 회귀, 결정트리, 랜덤포레스트, K-means 같은 전통 머신러닝이 LLM보다 <strong>계산 비용을 줄일 수 있고, 왜 그런 예측을 했는지 해석하기도 훨씬 쉽습니다.</strong> 그래서 대학 수업에서 전통 ML과 데이터 분석을 탄탄히 배우는 것이 실무에서도 결정적인 무기입니다.</li>
+<li><strong>오해 3: "다음 토큰 예측은 사람이 라벨을 안 붙였으니 비지도학습이다."</strong></li>
+<li><strong>진실:</strong> 반만 맞습니다. 라벨을 사람이 수작업으로 만들지 않았다는 점에서는 비지도학습처럼 보이지만, 실제로 신경망을 학습시킬 때는 문장의 다음 토큰이라는 <strong>명확한 정답 <code>y</code>와 비교해 오차를 계산</strong>합니다. 따라서 정확한 분류 명칭은 <strong>자기지도학습(Self-Supervised Learning)</strong>입니다.</li>
+</ul>
+<hr/>
+<h2 id="quiz">⑦ 개발 현황 &amp; 1강 기말 체크포인트 + 실전 연습문제</h2>
+<h3>7-1. 현재 프로젝트 개발 현황 (<code>1 / 30강 · 3.3%</code>)</h3>
+<ul>
+<li><strong>완성된 것:</strong></li>
+<li>프로젝트 목표와 단일 수학 문제 정의 확정 (<code>텍스트 입력 → 다음 토큰 확률 분포 예측 → 자기회귀 반복</code>)</li>
+<li>전체 개발 여정을 지탱하는 데이터 분석 6단계 과정 및 AI·ML·DL·LLM / 지도·비지도·자기지도 전체 지도 완성</li>
+<li><strong>아직 없는 것:</strong></li>
+<li>컴퓨터가 텍스트를 읽는 방법(인코딩·토큰화), 의미를 담는 숫자(임베딩), 인공 두뇌(신경망·트랜스포머), 학습 데이터, 학습 알고리즘 전부 없음</li>
+<li><strong>다음에 마주할 벽 (2강 예고):</strong>
+  김지능은 의욕적으로 Python 코드 첫 줄에 <code>'안녕하세요'</code>라는 문자열과 스팸 데이터의 범주 문자열 <code>'스팸'</code>, <code>'정상'</code>을 집어넣어 봅니다. 그런데 곧바로 가장 근본적인 벽에 부딪힙니다. <strong>컴퓨터의 CPU와 메모리는 한글도, 영어도, <code>'남성'/'여성'</code>이라는 글자도 전혀 이해하지 못하고 오직 0과 1의 전기 신호(숫자)만 처리한다</strong>는 사실입니다.<br/>
+  다음 <strong>2강</strong>에서는 비트·이진수·유니코드와 함께 <strong>Python 기초 자료구조(<code>list</code>/<code>tuple</code>/<code>dict</code>/<code>set</code>, 슬라이싱, 조건·반복·함수), 표의 행/열, 그리고 범주형 데이터를 숫자로 바꾸는 <code>map</code>·<code>get_dummies</code>·<code>cut</code></strong>까지 한 흐름으로 완전 정복합니다!</li>
+</ul>
+<hr/>
+<h3>7-2. 오늘 회차 기말 핵심 체크포인트 (1분 총정리)</h3>
+<ul>
+<li>[ ] 포함 관계: <strong>AI(규칙 기반 포함) ⊃ 머신러닝(데이터 학습) ⊃ 딥러닝(다층 신경망·특징 자동 학습) ⊃ LLM(다음 토큰 예측)</strong></li>
+<li>[ ] 전통 프로그래밍(<code>데이터 + 규칙 → 결과</code>) vs 머신러닝(<code>데이터 + 정답 → 규칙/모델</code>)의 차이</li>
+<li>[ ] <strong>지도학습</strong>(정답 <code>y</code> 있음: 연속 수치=<strong>회귀</strong>, 이산 범주=<strong>분류</strong>) vs <strong>비지도학습</strong>(정답 <code>y</code> 없음: 거리·유사도로 묶고 사람이 해석=<strong>군집</strong>)</li>
+<li>[ ] <strong>데이터 분석 6단계:</strong> 문제 정의 → 수집 → 전처리 → EDA·시각화 → 모델링 → 평가·해석</li>
+<li>[ ] <strong>Jupyter Notebook 주의점:</strong> 셀 실행 순서에 따라 메모리 상태가 달라지므로 제출 전 반드시 처음부터 끝까지 순차 실행(<code>Restart &amp; Run All</code>) 검증</li>
+</ul>
+<hr/>
+<h3>7-3. 1강 실전 연습문제 (5문항) — 스스로 먼저 풀어 보세요!</h3>
+<p><strong>문제 1 (객관식 · OMR 유형):</strong> 다음 중 비지도학습(군집) 문제에 해당하는 것은?
+1. 환자의 나이와 BMI로 연간 의료보험료를 예측한다.
+2. 문자 메시지 본문을 보고 스팸인지 정상인지 판별한다.
+3. 생존 여부 열을 제거한 타이타닉 승객 데이터를 비슷한 성향의 4개 그룹으로 나눈 뒤 각 그룹의 특성을 해석한다.
+4. 중고차의 연비와 주행거리로 적정 판매 가격을 계산한다.</p>
+<p><strong>문제 2 (객관식 · OMR 유형):</strong> 전통 머신러닝과 비교했을 때 딥러닝이 이미지·자연어 분야에서 압도적인 성능을 낸 핵심 이유로 가장 적절한 것은?
+1. 정답 데이터가 전혀 없어도 항상 100% 정확도로 분류할 수 있기 때문이다.
+2. 사람이 특징(Feature)을 일일이 수작업으로 설계하지 않아도 여러 층의 신경망이 원본 데이터에서 계층적 특징을 스스로 학습하기 때문이다.
+3. 모든 문제를 <code>if-else</code> 규칙으로 변환해 메모리 사용량을 0으로 줄이기 때문이다.
+4. 모델 파라미터 수가 전통 머신러닝보다 항상 적기 때문이다.</p>
+<p><strong>문제 3 (객관식 · OMR 유형):</strong> 데이터 분석의 6단계 과정에서 1단계인 '문제 정의'가 끝난 직후 일반적으로 수행하는 순서로 알맞은 것은?
+1. 모델링 → 전처리 → 데이터 수집 → 평가
+2. 데이터 수집 → 데이터 전처리 → 탐색적 분석(EDA)·시각화 → 모델링 → 평가·해석
+3. 평가·해석 → 시각화 → 데이터 수집 → 전처리
+4. 전처리 → 모델링 → 데이터 수집 → 시각화</p>
+<p><strong>문제 4 (손계산 · 자기지도학습):</strong> 8개의 토큰으로 이루어진 문장 하나를 이용해 다음 토큰 예측(자기지도학습) 학습 데이터를 만들면, <code>(입력 X → 정답 y)</code> 학습 쌍은 총 몇 개 생성되는가?</p>
+<p><strong>문제 5 (개념 서술 · 면접/주관식 유형):</strong> LLM은 매 순간 단 1개의 다음 토큰만 예측한다. 그렇다면 여러 문장으로 이루어진 긴 답변은 내부적으로 어떤 과정을 거쳐 완성되는지 <strong>'자기회귀(Autoregressive)'</strong> 개념을 포함해 2~3문장으로 설명하시오.</p>
+<hr/>
+<h4>[정답 및 해설]</h4>
+<ul>
+<li><strong>문제 1 정답: 3번</strong> — 1번과 4번은 연속 수치 예측이므로 <strong>지도학습(회귀)</strong>, 2번은 정해진 범주 판별이므로 <strong>지도학습(분류)</strong>입니다. 3번은 정답(생존 열)을 제거한 채 유사한 승객끼리 묶고 특성을 해석하므로 <strong>비지도학습(군집)</strong>입니다.</li>
+<li><strong>문제 2 정답: 2번</strong> — 딥러닝의 핵심 돌파구는 수작업 특징 공학(Feature Engineering)의 한계를 넘어, 다층 신경망이 원본 입력으로부터 추상적 특징을 스스로 추출하는 <strong>표현 학습(Representation Learning)</strong>입니다.</li>
+<li><strong>문제 3 정답: 2번</strong> — <code>문제 정의 → 수집 → 전처리 → EDA·시각화 → 모델링 → 평가·해석</code>이 표준 흐름입니다. (물론 실전에서는 평가나 EDA 결과가 나쁘면 전처리나 수집 단계로 되돌아가는 반복 과정이 일어납니다.)</li>
+<li><strong>문제 4 정답: 7개</strong> — 길이 <code>L=8</code>인 시퀀스 <code>(t₁, …, t₈)</code>에서 앞 <code>k</code>개 토큰을 입력으로 넣고 <code>(k+1)</code>번째 토큰을 정답으로 삼는 쌍은 <code>k = 1, 2, …, 7</code>까지 총 <code>L - 1 = 7</code>개 만들어집니다.</li>
+<li><strong>문제 5 모범 답안:</strong> LLM은 현재 입력 토큰 시퀀스 전체를 보고 어휘 사전 전체에 대한 다음 토큰 확률 분포를 계산해 1개의 토큰을 선택한다. 그다음 <strong>방금 생성한 토큰을 기존 입력 시퀀스 끝에 이어 붙여 다시 모델의 입력으로 넣는 과정(자기회귀 생성)</strong>을 종료 토큰(<code>&lt;EOS&gt;</code>)이 나오거나 최대 길이에 도달할 때까지 반복해 긴 답변을 완성한다.</li>
+</ul><p><a href="./?lesson=1&amp;track=quiz">연습문제 듣기</a> · <a href="script-01.html">낭독 대본 보기</a></p></main></body></html>

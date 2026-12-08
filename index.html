@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173a34"><title>김지능의 LLM 개발기 · 오디오북</title>
+<link rel="stylesheet" href="reader.css"><script src="library.js" defer></script><script src="player.js" defer></script>
+</head>
+<body><header><div class="wrap"><span>김지능의 LLM 개발기</span><a href="#shelf">강의 목록 ↓</a></div></header>
+<main class="wrap"><section class="intro"><p class="eyebrow">시즌 1 · 오디오북</p><h1>프로젝트의 시작</h1><p>김지능이 첫 예측기를 만들기까지, 다섯 번의 실험을 따라갑니다.</p></section>
+<section class="deck" aria-label="오디오 플레이어">
+<p class="eyebrow" id="trackLabel"></p><h2 id="trackTitle"></h2>
+<div class="tabs" aria-label="트랙 선택"><button id="mainTrack">본편</button><button id="quizTrack">연습문제</button></div>
+<audio id="audio" controls preload="none" aria-label="선택한 트랙"></audio>
+<div class="tools"><button id="back">−15초</button><button id="forward">+15초</button><label>재생 속도 <select id="speed"><option value="0.8">0.8×</option><option selected value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
+<p id="position" aria-live="polite"></p>
+<label id="chapterRow">구간 이동 <select id="chapters" aria-label="본편 구간 이동"></select></label>
+<div class="links"><a id="bookLink">강의 읽기 ↗</a><a id="scriptLink">낭독 대본 ↗</a></div>
+<div class="offline"><button id="save" disabled>오프라인 저장</button> <a id="download" download>MP3 받기</a><small id="status" role="status"></small></div>
+</section>
+<section id="shelf"><h2>강의 목록</h2><ol id="lessons"></ol></section>
+<noscript>재생기를 사용하려면 자바스크립트를 켜 주세요. <a href="lesson-01.html">1강 교재 보기</a></noscript>
+</main><footer class="wrap">낭독 · Qwen3-TTS CustomVoice / Sohee</footer></body></html>
