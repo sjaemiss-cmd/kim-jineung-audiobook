@@ -1,4 +1,17 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1강 낭독 대본 · 김지능, 인공지능을 만들기로 결심하다</title><link rel="stylesheet" href="reader.css"></head><body><header><div class="wrap"><span>김지능의 LLM 개발기</span><a href="./?lesson=1">플레이어 ↗</a></div></header><main class="wrap document"><p class="eyebrow">1강 · 낭독 대본</p><h1>김지능, 인공지능을 만들기로 결심하다</h1><p>본편과 연습문제에 실제로 담긴 낭독 순서입니다.</p><details><summary>이 강의 목차</summary><nav><a href="#section-0">프롤로그 · 1강 시작과 6가지 핵심 질문</a><a href="#section-1">1단계. 상황 발생 — 백지 노트북 앞에서 멈춰 선 김지능</a><a href="#section-2">2단계. 사고 과정 — 데이터 분석의 6단계와 문제 정의의 힘</a><a href="#section-3">3단계. 원리 학습 — AI 4겹 계층, 학습 패러다임, 다음 토큰 예측</a><a href="#section-4">4단계. 직접 실험 — 작은 숫자와 손계산으로 체감하는 3가지 실험</a><a href="#section-5">5단계. 실제 구현 — 전통 머신러닝 vs 실제 LLM 파이프라인</a><a href="#section-6">6단계. 의사결정 — 김지능의 설계서와 흔한 오해 3가지 격파</a><a href="#section-7">7단계. 개발 현황, 2강 예고, 기말 핵심 체크포인트</a><a href="#quiz">[별도 트랙] 1강 실전 연습문제 5문항 및 정답 해설</a></nav></details><h2 id="section-0">프롤로그 · 1강 시작과 6가지 핵심 질문</h2>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090d16"><title>1강 낭독 대본 · 김지능, 인공지능을 만들기로 결심하다</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="reader.css"></head><body>
+<header class="topbar"><div class="wrap topbar-inner"><a class="brand" href="./"><span class="brand-dot" aria-hidden="true"></span><span>김지능의 LLM 개발기</span></a><div class="topbar-actions"><a class="nav-pill" href="./?lesson=1">플레이어</a><a class="nav-pill" href="lesson-01.html">교재</a><button type="button" class="icon-btn" id="docTheme" aria-label="테마 전환">◐</button></div></div></header>
+<main class="doc-wrap document">
+  <section class="doc-hero">
+    <p class="eyebrow">1강 · 낭독 대본</p>
+    <h1>김지능, 인공지능을 만들기로 결심하다</h1>
+    <p class="doc-hero-meta">본편과 연습문제에 실제로 담긴 낭독 순서입니다.</p>
+    <div class="doc-hero-actions">
+      <a class="action-chip primary-chip" href="./?lesson=1">🎧 전체 플레이어에서 듣기</a>
+      <a class="action-chip" href="lesson-01.html">📖 강의 교재 보기</a>
+    </div>
+  </section>
+  <details class="toc-details"><summary>이 강의 목차 펼치기</summary><nav><a href="#section-0">프롤로그 · 1강 시작과 6가지 핵심 질문</a><a href="#section-1">1단계. 상황 발생 — 백지 노트북 앞에서 멈춰 선 김지능</a><a href="#section-2">2단계. 사고 과정 — 데이터 분석의 6단계와 문제 정의의 힘</a><a href="#section-3">3단계. 원리 학습 — AI 4겹 계층, 학습 패러다임, 다음 토큰 예측</a><a href="#section-4">4단계. 직접 실험 — 작은 숫자와 손계산으로 체감하는 3가지 실험</a><a href="#section-5">5단계. 실제 구현 — 전통 머신러닝 vs 실제 LLM 파이프라인</a><a href="#section-6">6단계. 의사결정 — 김지능의 설계서와 흔한 오해 3가지 격파</a><a href="#section-7">7단계. 개발 현황, 2강 예고, 기말 핵심 체크포인트</a><a href="#quiz">[별도 트랙] 1강 실전 연습문제 5문항 및 정답 해설</a></nav></details>
+  <h2 id="section-0">프롤로그 · 1강 시작과 6가지 핵심 질문</h2>
 <p>시즌 일, 일 강. 김지능, 인공지능을 만들기로 결심하다. 이번 강의를 다 듣고 나면, 스스로 답할 수 있어야 하는 핵심 질문 여섯 가지를 먼저 짚고 시작하겠습니다.</p>
 <p>첫째, 인공지능을 만든다는 목표를 왜 그대로 코드로 옮길 수 없고, 반드시 문제 정의부터 해야 할까요? 둘째, 데이터 분석의 여섯 단계 과정은 전통 머신러닝과 거대 언어 모델 개발에 어떻게 똑같이 적용될까요?</p>
 <p>셋째, 에이아이, 머신러닝, 딥러닝, 엘엘엠의 각 단계를 가르는 결정적인 기술 차이는 무엇일까요? 넷째, 지도학습의 회귀와 분류, 비지도학습의 군집, 그리고 자기지도학습의 다음 토큰 예측은 입력과 정답, 출력 면에서 어떻게 다를까요?</p>
@@ -159,4 +172,48 @@
 <p>정답은 일곱 개입니다. 길이 엘이 팔인 시퀀스에서 앞 케이 개 토큰을 입력으로 넣고 케이 플러스 일 번째 토큰을 정답으로 삼는 쌍은 총 엘 빼기 일, 즉 일곱 개 만들어집니다. 문제 오 번, 개념 서술 유형입니다.</p>
 <p>엘엘엠은 매 순간 단 한 개의 다음 토큰만 예측합니다. 그렇다면 여러 문장으로 이루어진 긴 답변은 내부적으로 어떤 과정을 거쳐 완성되는지 자기회귀 개념을 포함해 설명해 보세요.</p>
 <p>모범 답안입니다. 엘엘엠은 현재 입력 토큰 시퀀스 전체를 보고 어휘 사전 전체에 대한 다음 토큰 확률 분포를 계산해 한 개의 토큰을 선택합니다.</p>
-<p>그다음 방금 생성한 토큰을 기존 입력 시퀀스 끝에 이어 붙여 다시 모델의 입력으로 넣는 과정, 즉 자기회귀 생성을 종료 토큰 이오에스가 나오거나 최대 길이에 도달할 때까지 반복해 긴 답변을 완성합니다. 일 강 실전 연습문제를 모두 마쳤습니다.</p><p><a href="./?lesson=1&amp;track=quiz">연습문제 듣기</a> · <a href="lesson-01.html">교재 보기</a></p></main></body></html>
+<p>그다음 방금 생성한 토큰을 기존 입력 시퀀스 끝에 이어 붙여 다시 모델의 입력으로 넣는 과정, 즉 자기회귀 생성을 종료 토큰 이오에스가 나오거나 최대 길이에 도달할 때까지 반복해 긴 답변을 완성합니다. 일 강 실전 연습문제를 모두 마쳤습니다.</p>
+</main>
+<div class="mini-dock" role="region" aria-label="미니 오디오 플레이어">
+  <div class="mini-dock-inner">
+    <button type="button" class="mini-play" id="mPlay" aria-label="재생">▶</button>
+    <div class="mini-mid">
+      <div class="mini-title">1강 · 김지능, 인공지능을 만들기로 결심하다</div>
+      <div class="mini-seek-row">
+        <input type="range" id="mSeek" class="seek-slider" min="0" max="1000" value="0" aria-label="재생 위치">
+        <span class="mini-time" id="mTime">0:00 / 0:00</span>
+      </div>
+    </div>
+    <div class="mini-actions">
+      <button type="button" class="mini-btn mini-skip" id="mBack">-15s</button>
+      <button type="button" class="mini-btn mini-skip" id="mFwd">+15s</button>
+      <button type="button" class="mini-btn active" id="mTrackMain">본편</button>
+      <button type="button" class="mini-btn" id="mTrackQuiz">퀴즈</button>
+      <button type="button" class="mini-btn tabular" id="mSpeed">1.0×</button>
+    </div>
+  </div>
+  <audio id="mAudio" preload="metadata" src="audio/01-main.mp3"></audio>
+</div>
+<script>
+(() => {
+  const n = 1, a = document.getElementById('mAudio'), play = document.getElementById('mPlay'), seek = document.getElementById('mSeek'), tEl = document.getElementById('mTime'), sp = document.getElementById('mSpeed'), btnM = document.getElementById('mTrackMain'), btnQ = document.getElementById('mTrackQuiz');
+  const fmt = s => !isFinite(s)||s<0 ? '0:00' : Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  const rates = [1, 1.2, 1.5, 1.75, 0.9]; let ri = 0, track = 'main', storeKey = 'kim-llm-audio-position-v1';
+  const savedTheme = localStorage.getItem('kim-llm-theme-v1'); if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  document.getElementById('docTheme').onclick = () => { const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); const nxt = cur === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = nxt; localStorage.setItem('kim-llm-theme-v1', nxt); };
+  const loadSaved = () => { try { return JSON.parse(localStorage.getItem(storeKey)) || {times:{}}; } catch { return {times:{}}; } };
+  const savePos = () => { if (!a.readyState) return; const d = loadSaved(); d.times ||= {}; d.times[n+'-'+track] = a.ended ? 0 : a.currentTime; d.rate = a.playbackRate; try { localStorage.setItem(storeKey, JSON.stringify(d)); } catch {} };
+  const setTrack = t => { savePos(); track = t; a.src = 'audio/01-' + t + '.mp3'; btnM.classList.toggle('active', t==='main'); btnQ.classList.toggle('active', t==='quiz'); a.load(); a.play().catch(()=>{}); };
+  a.addEventListener('loadedmetadata', () => { const d = loadSaved(); const pos = Number((d.times||{})[n+'-'+track]) || 0; if (pos > 0 && pos < a.duration - 1) a.currentTime = pos; if (d.rate) { a.playbackRate = Number(d.rate); sp.textContent = a.playbackRate + '×'; } tEl.textContent = fmt(a.currentTime)+' / '+fmt(a.duration); });
+  a.addEventListener('timeupdate', () => { if (a.duration) { seek.value = Math.round((a.currentTime/a.duration)*1000); tEl.textContent = fmt(a.currentTime)+' / '+fmt(a.duration); } });
+  a.addEventListener('play', () => play.textContent = '⏸'); a.addEventListener('pause', () => { play.textContent = '▶'; savePos(); });
+  play.onclick = () => a.paused ? a.play().catch(()=>{}) : a.pause();
+  seek.onchange = () => { if (a.duration) a.currentTime = (Number(seek.value)/1000)*a.duration; };
+  document.getElementById('mBack').onclick = () => { if (isFinite(a.duration)) a.currentTime = Math.max(0, a.currentTime-15); };
+  document.getElementById('mFwd').onclick = () => { if (isFinite(a.duration)) a.currentTime = Math.min(a.duration, a.currentTime+15); };
+  btnM.onclick = () => setTrack('main'); btnQ.onclick = () => setTrack('quiz');
+  sp.onclick = () => { ri = (ri+1)%rates.length; a.playbackRate = rates[ri]; sp.textContent = rates[ri] + '×'; savePos(); };
+  window.addEventListener('pagehide', savePos);
+})();
+</script>
+</body></html>

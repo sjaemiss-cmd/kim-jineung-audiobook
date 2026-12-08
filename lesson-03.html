@@ -1,4 +1,17 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3강 강의 교재 · 모든 단어에 번호를 붙여 보자</title><link rel="stylesheet" href="reader.css"></head><body><header><div class="wrap"><span>김지능의 LLM 개발기</span><a href="./?lesson=3">플레이어 ↗</a></div></header><main class="wrap document"><p class="eyebrow">3강 · 강의 교재</p><h1>모든 단어에 번호를 붙여 보자</h1><p>예상 정독 30~40분 · 손계산과 코드 추적 포함</p><details><summary>이 강의 목차</summary><nav><a href="#section-0">① 상황 발생 — 단어 사전이 신조어와 오타 앞에서 무너지다</a><a href="#section-1">② 사고 과정 — 글자와 단어 사이의 황금 비율, &#x27;서브워드&#x27;</a><a href="#section-2">③ 원리 학습 — BPE 알고리즘부터 텍스트 정제·형태소 분석까지</a><a href="#section-3">④ 직접 실험 — BPE 병합 손계산 &amp; 스팸 문자 Okt vs BPE 비교</a><a href="#section-4">⑤ 실제 구현 — 수업 텍스트 마이닝 코드 &amp; 실제 LLM 토크나이저</a><a href="#section-5">⑥ 의사결정 — 김지능의 3강 설계서 &amp; 흔한 오해 3가지 격파</a><a href="#quiz">⑦ 개발 현황 &amp; 3강 기말 체크포인트 + 실전 연습문제</a></nav></details>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090d16"><title>3강 강의 교재 · 모든 단어에 번호를 붙여 보자</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="reader.css"></head><body>
+<header class="topbar"><div class="wrap topbar-inner"><a class="brand" href="./"><span class="brand-dot" aria-hidden="true"></span><span>김지능의 LLM 개발기</span></a><div class="topbar-actions"><a class="nav-pill" href="./?lesson=3">플레이어</a><a class="nav-pill" href="script-03.html">대본</a><button type="button" class="icon-btn" id="docTheme" aria-label="테마 전환">◐</button></div></div></header>
+<main class="doc-wrap document">
+  <section class="doc-hero">
+    <p class="eyebrow">3강 · 강의 교재</p>
+    <h1>모든 단어에 번호를 붙여 보자</h1>
+    <p class="doc-hero-meta">예상 정독 30~40분 · 손계산과 코드 추적 포함</p>
+    <div class="doc-hero-actions">
+      <a class="action-chip primary-chip" href="./?lesson=3">🎧 전체 플레이어에서 듣기</a>
+      <a class="action-chip" href="script-03.html">🎙️ 낭독 대본 보기</a>
+    </div>
+  </section>
+  <details class="toc-details"><summary>이 강의 목차 펼치기</summary><nav><a href="#section-0">① 상황 발생 — 단어 사전이 신조어와 오타 앞에서 무너지다</a><a href="#section-1">② 사고 과정 — 글자와 단어 사이의 황금 비율, &#x27;서브워드&#x27;</a><a href="#section-2">③ 원리 학습 — BPE 알고리즘부터 텍스트 정제·형태소 분석까지</a><a href="#section-3">④ 직접 실험 — BPE 병합 손계산 &amp; 스팸 문자 Okt vs BPE 비교</a><a href="#section-4">⑤ 실제 구현 — 수업 텍스트 마이닝 코드 &amp; 실제 LLM 토크나이저</a><a href="#section-5">⑥ 의사결정 — 김지능의 3강 설계서 &amp; 흔한 오해 3가지 격파</a><a href="#quiz">⑦ 개발 현황 &amp; 3강 기말 체크포인트 + 실전 연습문제</a></nav></details>
+  
 <blockquote>
 <p><strong>LLM 핵심 개념:</strong> 토큰(Token) · 토크나이저(Tokenizer) · 어휘 사전(Vocabulary) · OOV 문제 · 서브워드(Subword) · BPE(Byte Pair Encoding) · 토큰 ID · 특수 토큰(<code>&lt;BOS&gt;</code>, <code>&lt;EOS&gt;</code>, <code>&lt;PAD&gt;</code>, <code>&lt;UNK&gt;</code>)<br/>
 <strong>함께 녹인 대학 수업:</strong><br/>
@@ -243,4 +256,48 @@
 <li><strong>문제 3 정답: 1번</strong> — 정규표현식으로 특수문자를 정제한 뒤 <code>okt.nouns()</code>로 명사만 추출하고 <code>Counter</code>로 빈도를 세어 <code>WordCloud</code>에 넘기는 것이 수업 표준 파이프라인입니다.</li>
 <li><strong>문제 4 정답: <code>(a, b)</code> 쌍, 총 7번</strong> — <code>a b</code>는 <code>"a b c"</code>(4번) + <code>"a b d"</code>(3번) = 7번 등장해, <code>b c</code>(4+1=5번)보다 많아 1등으로 병합됩니다.</li>
 <li><strong>문제 5 모범 답안:</strong> LLM은 단순히 단어 빈도를 세는 것이 아니라 문장 전체의 문맥과 문법, 어조까지 파악해 자연스러운 다음 토큰을 생성해야 한다. 만약 조사나 공백, 문장부호를 버리면 문장의 주체·목적어 관계와 코드의 들여쓰기 등이 훼손되어 원본 문장을 복원할 수 없기 때문이다.</li>
-</ul><p><a href="./?lesson=3&amp;track=quiz">연습문제 듣기</a> · <a href="script-03.html">낭독 대본 보기</a></p></main></body></html>
+</ul>
+</main>
+<div class="mini-dock" role="region" aria-label="미니 오디오 플레이어">
+  <div class="mini-dock-inner">
+    <button type="button" class="mini-play" id="mPlay" aria-label="재생">▶</button>
+    <div class="mini-mid">
+      <div class="mini-title">3강 · 모든 단어에 번호를 붙여 보자</div>
+      <div class="mini-seek-row">
+        <input type="range" id="mSeek" class="seek-slider" min="0" max="1000" value="0" aria-label="재생 위치">
+        <span class="mini-time" id="mTime">0:00 / 0:00</span>
+      </div>
+    </div>
+    <div class="mini-actions">
+      <button type="button" class="mini-btn mini-skip" id="mBack">-15s</button>
+      <button type="button" class="mini-btn mini-skip" id="mFwd">+15s</button>
+      <button type="button" class="mini-btn active" id="mTrackMain">본편</button>
+      <button type="button" class="mini-btn" id="mTrackQuiz">퀴즈</button>
+      <button type="button" class="mini-btn tabular" id="mSpeed">1.0×</button>
+    </div>
+  </div>
+  <audio id="mAudio" preload="metadata" src="audio/03-main.mp3"></audio>
+</div>
+<script>
+(() => {
+  const n = 3, a = document.getElementById('mAudio'), play = document.getElementById('mPlay'), seek = document.getElementById('mSeek'), tEl = document.getElementById('mTime'), sp = document.getElementById('mSpeed'), btnM = document.getElementById('mTrackMain'), btnQ = document.getElementById('mTrackQuiz');
+  const fmt = s => !isFinite(s)||s<0 ? '0:00' : Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  const rates = [1, 1.2, 1.5, 1.75, 0.9]; let ri = 0, track = 'main', storeKey = 'kim-llm-audio-position-v1';
+  const savedTheme = localStorage.getItem('kim-llm-theme-v1'); if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  document.getElementById('docTheme').onclick = () => { const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); const nxt = cur === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = nxt; localStorage.setItem('kim-llm-theme-v1', nxt); };
+  const loadSaved = () => { try { return JSON.parse(localStorage.getItem(storeKey)) || {times:{}}; } catch { return {times:{}}; } };
+  const savePos = () => { if (!a.readyState) return; const d = loadSaved(); d.times ||= {}; d.times[n+'-'+track] = a.ended ? 0 : a.currentTime; d.rate = a.playbackRate; try { localStorage.setItem(storeKey, JSON.stringify(d)); } catch {} };
+  const setTrack = t => { savePos(); track = t; a.src = 'audio/03-' + t + '.mp3'; btnM.classList.toggle('active', t==='main'); btnQ.classList.toggle('active', t==='quiz'); a.load(); a.play().catch(()=>{}); };
+  a.addEventListener('loadedmetadata', () => { const d = loadSaved(); const pos = Number((d.times||{})[n+'-'+track]) || 0; if (pos > 0 && pos < a.duration - 1) a.currentTime = pos; if (d.rate) { a.playbackRate = Number(d.rate); sp.textContent = a.playbackRate + '×'; } tEl.textContent = fmt(a.currentTime)+' / '+fmt(a.duration); });
+  a.addEventListener('timeupdate', () => { if (a.duration) { seek.value = Math.round((a.currentTime/a.duration)*1000); tEl.textContent = fmt(a.currentTime)+' / '+fmt(a.duration); } });
+  a.addEventListener('play', () => play.textContent = '⏸'); a.addEventListener('pause', () => { play.textContent = '▶'; savePos(); });
+  play.onclick = () => a.paused ? a.play().catch(()=>{}) : a.pause();
+  seek.onchange = () => { if (a.duration) a.currentTime = (Number(seek.value)/1000)*a.duration; };
+  document.getElementById('mBack').onclick = () => { if (isFinite(a.duration)) a.currentTime = Math.max(0, a.currentTime-15); };
+  document.getElementById('mFwd').onclick = () => { if (isFinite(a.duration)) a.currentTime = Math.min(a.duration, a.currentTime+15); };
+  btnM.onclick = () => setTrack('main'); btnQ.onclick = () => setTrack('quiz');
+  sp.onclick = () => { ri = (ri+1)%rates.length; a.playbackRate = rates[ri]; sp.textContent = rates[ri] + '×'; savePos(); };
+  window.addEventListener('pagehide', savePos);
+})();
+</script>
+</body></html>

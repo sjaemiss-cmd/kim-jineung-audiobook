@@ -1,4 +1,17 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>5강 강의 교재 · 다음에 나올 단어를 맞히는 프로그램</title><link rel="stylesheet" href="reader.css"></head><body><header><div class="wrap"><span>김지능의 LLM 개발기</span><a href="./?lesson=5">플레이어 ↗</a></div></header><main class="wrap document"><p class="eyebrow">5강 · 강의 교재</p><h1>다음에 나올 단어를 맞히는 프로그램</h1><p>예상 정독 30~40분 · 손계산과 코드 추적 포함</p><details><summary>이 강의 목차</summary><nav><a href="#section-0">① 상황 발생 — 드디어 다음 단어를 예측해 보려는데</a><a href="#section-1">② 사고 과정 — 빈도로 미래를 점치는 통계의 아이디어와 한계</a><a href="#section-2">③ 원리 학습 — 조건부 확률 · N-gram · 나이브 베이즈 · 혼동행렬</a><a href="#section-3">④ 직접 실험 — 손계산 3종 세트 (Bigram · 나이브 베이즈 · 혼동행렬)</a><a href="#section-4">⑤ 실제 구현 — CountVectorizer + MultinomialNB &amp; 혼동행렬 코드</a><a href="#section-5">⑥ 의사결정 — 통계 모델의 한계와 시즌 2 인공신경망으로의 도약</a><a href="#quiz">⑦ 개발 현황 &amp; 시즌 1 완결 총정리 + 5강 실전 연습문제</a></nav></details>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090d16"><title>5강 강의 교재 · 다음에 나올 단어를 맞히는 프로그램</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="reader.css"></head><body>
+<header class="topbar"><div class="wrap topbar-inner"><a class="brand" href="./"><span class="brand-dot" aria-hidden="true"></span><span>김지능의 LLM 개발기</span></a><div class="topbar-actions"><a class="nav-pill" href="./?lesson=5">플레이어</a><a class="nav-pill" href="script-05.html">대본</a><button type="button" class="icon-btn" id="docTheme" aria-label="테마 전환">◐</button></div></div></header>
+<main class="doc-wrap document">
+  <section class="doc-hero">
+    <p class="eyebrow">5강 · 강의 교재</p>
+    <h1>다음에 나올 단어를 맞히는 프로그램</h1>
+    <p class="doc-hero-meta">예상 정독 30~40분 · 손계산과 코드 추적 포함</p>
+    <div class="doc-hero-actions">
+      <a class="action-chip primary-chip" href="./?lesson=5">🎧 전체 플레이어에서 듣기</a>
+      <a class="action-chip" href="script-05.html">🎙️ 낭독 대본 보기</a>
+    </div>
+  </section>
+  <details class="toc-details"><summary>이 강의 목차 펼치기</summary><nav><a href="#section-0">① 상황 발생 — 드디어 다음 단어를 예측해 보려는데</a><a href="#section-1">② 사고 과정 — 빈도로 미래를 점치는 통계의 아이디어와 한계</a><a href="#section-2">③ 원리 학습 — 조건부 확률 · N-gram · 나이브 베이즈 · 혼동행렬</a><a href="#section-3">④ 직접 실험 — 손계산 3종 세트 (Bigram · 나이브 베이즈 · 혼동행렬)</a><a href="#section-4">⑤ 실제 구현 — CountVectorizer + MultinomialNB &amp; 혼동행렬 코드</a><a href="#section-5">⑥ 의사결정 — 통계 모델의 한계와 시즌 2 인공신경망으로의 도약</a><a href="#quiz">⑦ 개발 현황 &amp; 시즌 1 완결 총정리 + 5강 실전 연습문제</a></nav></details>
+  
 <blockquote>
 <p><strong>LLM 핵심 개념:</strong> 확률 · 조건부 확률 <code>P(B │ A)</code> · 베이즈 정리 · 통계적 언어 모델 · N-gram · 희소성(Sparsity) &amp; 라플라스 스무딩 · 통계 모델의 한계<br/>
 <strong>함께 녹인 대학 수업:</strong><br/>
@@ -237,4 +250,48 @@
 <li><strong>문제 3 정답: 1번</strong> — 정밀도 <code>= \frac{TP}{TP + FP}</code>이므로 <code>FP</code>(정상을 스팸으로 오인)를 줄일수록 정밀도가 올라갑니다.</li>
 <li><strong>문제 4 정답: 정확도 <code>80% (0.8)</code>, 정밀도 <code>80% (0.8)</code></strong> — 정확도 <code>= (8+8)/20 = 16/20 = 0.8</code>, 정밀도 <code>= 8/(8+2) = 8/10 = 0.8</code>입니다.</li>
 <li><strong>문제 5 모범 답안:</strong> N-gram 모델은 학습 데이터에 정확히 똑같은 단어 조합이 없으면 확률이 0이 되는 희소성 문제와 조합 폭발을 겪는다. 반면 인공신경망은 단어를 임베딩 벡터로 표현해 비슷한 의미의 단어나 문맥을 일반화할 수 있어, 처음 보는 문장 조합도 유연하게 예측할 수 있다.</li>
-</ul><p><a href="./?lesson=5&amp;track=quiz">연습문제 듣기</a> · <a href="script-05.html">낭독 대본 보기</a></p></main></body></html>
+</ul>
+</main>
+<div class="mini-dock" role="region" aria-label="미니 오디오 플레이어">
+  <div class="mini-dock-inner">
+    <button type="button" class="mini-play" id="mPlay" aria-label="재생">▶</button>
+    <div class="mini-mid">
+      <div class="mini-title">5강 · 다음에 나올 단어를 맞히는 프로그램</div>
+      <div class="mini-seek-row">
+        <input type="range" id="mSeek" class="seek-slider" min="0" max="1000" value="0" aria-label="재생 위치">
+        <span class="mini-time" id="mTime">0:00 / 0:00</span>
+      </div>
+    </div>
+    <div class="mini-actions">
+      <button type="button" class="mini-btn mini-skip" id="mBack">-15s</button>
+      <button type="button" class="mini-btn mini-skip" id="mFwd">+15s</button>
+      <button type="button" class="mini-btn active" id="mTrackMain">본편</button>
+      <button type="button" class="mini-btn" id="mTrackQuiz">퀴즈</button>
+      <button type="button" class="mini-btn tabular" id="mSpeed">1.0×</button>
+    </div>
+  </div>
+  <audio id="mAudio" preload="metadata" src="audio/05-main.mp3"></audio>
+</div>
+<script>
+(() => {
+  const n = 5, a = document.getElementById('mAudio'), play = document.getElementById('mPlay'), seek = document.getElementById('mSeek'), tEl = document.getElementById('mTime'), sp = document.getElementById('mSpeed'), btnM = document.getElementById('mTrackMain'), btnQ = document.getElementById('mTrackQuiz');
+  const fmt = s => !isFinite(s)||s<0 ? '0:00' : Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  const rates = [1, 1.2, 1.5, 1.75, 0.9]; let ri = 0, track = 'main', storeKey = 'kim-llm-audio-position-v1';
+  const savedTheme = localStorage.getItem('kim-llm-theme-v1'); if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  document.getElementById('docTheme').onclick = () => { const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); const nxt = cur === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = nxt; localStorage.setItem('kim-llm-theme-v1', nxt); };
+  const loadSaved = () => { try { return JSON.parse(localStorage.getItem(storeKey)) || {times:{}}; } catch { return {times:{}}; } };
+  const savePos = () => { if (!a.readyState) return; const d = loadSaved(); d.times ||= {}; d.times[n+'-'+track] = a.ended ? 0 : a.currentTime; d.rate = a.playbackRate; try { localStorage.setItem(storeKey, JSON.stringify(d)); } catch {} };
+  const setTrack = t => { savePos(); track = t; a.src = 'audio/05-' + t + '.mp3'; btnM.classList.toggle('active', t==='main'); btnQ.classList.toggle('active', t==='quiz'); a.load(); a.play().catch(()=>{}); };
+  a.addEventListener('loadedmetadata', () => { const d = loadSaved(); const pos = Number((d.times||{})[n+'-'+track]) || 0; if (pos > 0 && pos < a.duration - 1) a.currentTime = pos; if (d.rate) { a.playbackRate = Number(d.rate); sp.textContent = a.playbackRate + '×'; } tEl.textContent = fmt(a.currentTime)+' / '+fmt(a.duration); });
+  a.addEventListener('timeupdate', () => { if (a.duration) { seek.value = Math.round((a.currentTime/a.duration)*1000); tEl.textContent = fmt(a.currentTime)+' / '+fmt(a.duration); } });
+  a.addEventListener('play', () => play.textContent = '⏸'); a.addEventListener('pause', () => { play.textContent = '▶'; savePos(); });
+  play.onclick = () => a.paused ? a.play().catch(()=>{}) : a.pause();
+  seek.onchange = () => { if (a.duration) a.currentTime = (Number(seek.value)/1000)*a.duration; };
+  document.getElementById('mBack').onclick = () => { if (isFinite(a.duration)) a.currentTime = Math.max(0, a.currentTime-15); };
+  document.getElementById('mFwd').onclick = () => { if (isFinite(a.duration)) a.currentTime = Math.min(a.duration, a.currentTime+15); };
+  btnM.onclick = () => setTrack('main'); btnQ.onclick = () => setTrack('quiz');
+  sp.onclick = () => { ri = (ri+1)%rates.length; a.playbackRate = rates[ri]; sp.textContent = rates[ri] + '×'; savePos(); };
+  window.addEventListener('pagehide', savePos);
+})();
+</script>
+</body></html>

@@ -1,5 +1,5 @@
 'use strict';
-const shell = 'kim-llm-season1-shell-v2';
+const shell = 'kim-llm-season1-shell-v3';
 const tracks = 'kim-llm-tracks-v1';
 const pages = ['./','index.html','reader.css','library.js','player.js'];
 for (let i=1;i<=5;i++) {
@@ -13,6 +13,7 @@ self.addEventListener('install', event => event.waitUntil((async () => {
 })()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   await caches.delete('kim-llm-season1-shell-v1');
+  await caches.delete('kim-llm-season1-shell-v2');
   await self.clients.claim();
 })()));
 async function serveTrack(req) {
