@@ -1,124 +1,297 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4강 강의 교재 · 숫자만으로 단어의 의미를 표현할 수 있을까?</title><link rel="stylesheet" href="reader.css"></head><body><header><div class="wrap"><span>김지능의 LLM 개발기</span><a href="./?lesson=4">플레이어 ↗</a></div></header><main class="wrap document"><p class="eyebrow">4강 · 강의 교재</p><h1>숫자만으로 단어의 의미를 표현할 수 있을까?</h1><p>예상 정독 30~40분 · 손계산과 코드 추적 포함</p><details><summary>이 강의 목차</summary><nav><a href="#section-0">① 상황 발생 · 사전 번호를 바꾸자 친구가 달라졌다</a><a href="#section-1">② 사고 과정 · 어느 장면에서 쓰인 말인가</a><a href="#section-2">③ 원리 학습 · 길이를 볼 때와 방향을 볼 때</a><a href="#section-3">④ 직접 실험 · 같은 승객인데 측정 단위를 바꾸면</a><a href="#section-4">⑤ 실제 구현 · 계산을 손으로 끝낸 뒤 코드로 확인하기</a><a href="#section-5">⑥ 의사결정 · 같은 그림으로 세 질문에 답할 수 있을까</a><a href="#section-6">⑦ 개발 현황 · 다음 단어를 고를 준비</a><a href="#section-7">정독 노트 · 종이에 그린 좌표를 실제 배열로 옮기기</a><a href="#quiz">연습문제 · 지도를 다시 그리기</a></nav></details>
-<h2 id="section-0">① 상황 발생 · 사전 번호를 바꾸자 친구가 달라졌다</h2>
-<p>김지능이 검색창에 ‘쿠폰’을 입력합니다. 어제까지 ‘할인’이 바로 아래에 떴는데 오늘은 ‘회의’가 올라왔어요. 오늘 수정한 코드는 사전을 가나다순으로 정렬하는 한 줄뿐입니다. 단어가 쓰인 문장도, 검색을 요청한 사람의 의도도 그대로인데 결과가 달라졌죠. 김지능은 어떤 숫자를 비교했는지부터 살펴봅니다.</p>
-<p>어제 사전에서는 쿠폰이 일 번, 할인이 이 번, 회의가 구 번이었어요. 오늘은 쿠폰이 구 번, 할인이 이 번, 회의가 팔 번입니다. 번호의 차이가 가장 작은 단어를 찾았으니 두 번째 결과도 코드대로예요. 여러분이 사전 관리자라면 어떤 약속을 바꾸겠어요? 번호를 영원히 고정해도 ‘바다’와 ‘파도’를 가까이 두라는 근거는 아직 없어요. 사전 번호는 배열에서 해당 단어의 자료를 꺼낼 주소로 두고, 비교에 쓸 값을 따로 보관해 봅시다.</p>
-<h2 id="section-1">② 사고 과정 · 어느 장면에서 쓰인 말인가</h2>
-<p>김지능은 짧은 문장을 읽고 두 질문에 표시를 합니다. 이 단어가 쇼핑 문맥에 몇 번 나왔을까? 일정 문맥에는 몇 번 나왔을까? 쿠폰은 세 번과 한 번, 할인은 여섯 번과 두 번, 회의는 한 번과 세 번이라고 해 보죠. 종이에 가로축을 쇼핑, 세로축을 일정으로 정하고 세 점을 찍어 보세요. 쿠폰과 할인은 원점에서 보아 같은 방향에 놓여요. 할인이라는 말이 두 배 자주 관찰됐어도 쓰임의 비율은 같죠.</p>
-<p>어느 날 ‘예약’이 들어옵니다. 호텔을 예약할 수도 있고 회의실을 예약할 수도 있어요. 지금 좌표 하나에는 두 뜻의 관측치가 합쳐집니다. 두 눈금 가운데에 있다는 사실만 보고 모든 문장에서 뜻이 모호하다고 결론 내리면 곤란하겠죠. 문장 하나를 골라 ‘회의실’이라는 주변 단어를 함께 봐야 여기서의 예약을 이해할 수 있습니다. 단어마다 고정된 좌표를 꺼내는 단계와 문맥을 반영해 그 좌표가 달라지는 단계 사이에 어떤 일이 더 필요할지 적어 둡시다.</p>
-<h2 id="section-2">③ 원리 학습 · 길이를 볼 때와 방향을 볼 때</h2>
-<p>벡터는 정해진 순서대로 값을 담은 묶음이에요. 방금 쓴 두 숫자의 순서를 한 단어에서만 바꾸면 지도에서 완전히 다른 곳을 가리킵니다. 차원은 묶음 안에 있는 성분의 수예요. 임베딩을 쓰면 토큰 번호마다 학습 가능한 숫자 묶음 한 줄을 꺼낼 수 있습니다. 사전이 다섯 항목이고 차원이 셋이면 숫자를 열다섯 개 저장해요. 한 토큰이 들어왔을 때 어느 행을 읽을지는 번호가 정합니다. 어떤 값이 유용한지는 다음 토큰을 잘 예측하는 방향으로 학습하면서 달라져요. 우리가 이름 붙인 쇼핑 축과 일정 축은 이해를 위한 수작업 예시입니다. 학습된 각 열에 그런 해석을 붙일 수 있다고 약속하지는 않아요.</p>
-<p>내적을 계산해 볼까요? 두 벡터에서 같은 자리 성분끼리 곱하고 전부 더합니다. 쿠폰과 할인의 내적은 삼 곱하기 육에 일 곱하기 이를 더한 이십이에요. 쿠폰과 회의의 내적은 삼 곱하기 일에 일 곱하기 삼을 더한 육입니다. 내적에는 크기의 영향도 들어가죠. 회의 관측치만 열 배로 늘리면 어떨까요? 방향은 같은데 쿠폰과의 내적이 육십이 되어 버려요. 횟수 자체를 증거로 쓸 때와 비슷한 문맥에 쓰이는 말을 찾을 때는 이 변화의 의미가 다릅니다.</p>
-<p>코사인 유사도는 내적을 각 벡터 길이의 곱으로 나눠요. 벡터 길이는 각 성분의 제곱을 더하고 제곱근을 취해 구합니다. 쿠폰은 루트 십, 할인은 그 두 배라서 두 길이의 곱은 이십이에요. 내적 이십을 이십으로 나눠 일, 같은 방향입니다. 쿠폰과 회의는 길이가 둘 다 루트 십이라서 육을 십으로 나눈 영 점 육이에요. 관측하지 못한 단어에 영과 영을 주면 분모가 영이 되죠. 모르는 단어를 억지로 순위에 넣기 전에 별도로 표시해야 합니다.</p>
-<p>유클리드 거리는 두 점에서 같은 축의 값을 빼고, 그 차이들의 제곱을 더한 뒤 제곱근을 취합니다. 쿠폰과 할인의 거리는 루트 십, 쿠폰과 회의는 루트 팔입니다. 방금 코사인으로는 할인이 가까웠는데 거리로는 회의가 더 가깝군요. 여러분이 원하는 게 ‘같은 방향’인지 ‘관측 횟수까지 비슷한 지점’인지 질문을 한 줄로 쓰세요. 순위 차이는 어느 계산에 오류가 있다는 증거가 아닙니다.</p>
-<h2 id="section-3">④ 직접 실험 · 같은 승객인데 측정 단위를 바꾸면</h2>
-<p>이번에는 타이타닉 승객을 본뜬 작은 가상 표를 만듭니다. 나이와 요금 두 열을 쓰죠. 갑은 스무 살에 요금 십, 을은 스물두 살에 십, 병은 마흔 살에 삼십, 정은 마흔두 살에 삼십이에요. 생존 여부를 옆에 적었다면 가려 주세요. 지금은 정답을 예측하는 시간이 아니라 관측한 승객끼리 묶는 시간이에요.</p>
-<p>종이에 갑과 정을 첫 중심으로 표시하세요. 각 승객에서 두 중심까지의 거리 제곱을 구합니다. 을과 갑은 나이만 두 살 차이라서 사예요. 을과 정은 나이 이십, 요금 이십 차이로 팔백이에요. 을은 갑 쪽이죠. 병에서 갑까지는 팔백, 정까지는 사입니다. 이제 소속을 고정하고 각 그룹의 평균 좌표를 구하세요. 첫 중심은 스물한 살에 요금 십, 다음 중심은 마흔한 살에 요금 삼십이에요. 중심은 계산으로 만든 대표점이라 실제 승객 명부에 없어도 됩니다.</p>
-<p>다시 거리를 재면 각 승객은 자기 중심에서 나이 한 살 차이입니다. 제곱 거리 합은 사예요. 첫 중심으로 배정했을 때 합은 팔이었죠. 이 합을 관성이라고 부릅니다. 그룹을 하나만 허용하면 전체 중심은 서른한 살에 요금 이십이에요. 나이 편차 제곱의 합은 사백사, 요금 편차 제곱의 합은 사백, 합계 팔백사예요. 네 명에게 중심 네 개를 내주면 관성은 영이 됩니다. 관성이 제일 작다는 기준만 적용하면 승객마다 한 그룹이 생겨 버려요. 그래서 그룹 수를 늘릴 때 감소폭이 크게 꺾이는지 보는 엘보 그래프가 필요합니다.</p>
-<p>실루엣은 개인별로 두 거리를 비교해요. 같은 그룹의 다른 점까지 평균 거리를 에이, 가장 가까운 다른 그룹까지의 평균 거리를 비라고 해 보죠. 비에서 에이를 빼서 둘 중 큰 값으로 나눕니다. 갑은 을까지 거리가 이예요. 다른 그룹까지는 루트 팔백과 루트 팔백팔십사의 평균, 약 이십구예요. 실루엣은 약 영 점 구삼입니다. 일에 가까울수록 자기 그룹에 잘 붙어 있죠. 두 값이 비슷하면 경계에 있고, 음수면 다른 그룹이 더 가까운 경우예요. 네 점 모두 따로 놓은 경우에는 이 지표로 점수를 줄 수 없습니다.</p>
-<p>요금 단위를 백분의 일로 잘라 수치가 백 배가 되게 바꿔 보세요. 갑과 병의 나이 차이 이십은 그대로인데 요금 차이는 이천이 됩니다. 거리의 제곱에서 어느 열이 지배할지 보이죠? 최소 최대 정규화는 훈련 자료의 최솟값을 빼고 범위로 나눠요. 나이 스물두 살은 이를 이십이로 나눈 약 영 점 영구예요. 표준화는 평균을 빼고 표준편차로 나눕니다. 스물두 살은 평균보다 아홉 살 작아서 음수예요. 표준화하면 꼭 영과 일 사이에 든다는 말은 틀립니다. 새 승객의 나이가 기존 최댓값을 넘으면 최소 최대 정규화의 출력도 일을 넘을 수 있어요.</p>
-<h2 id="section-4">⑤ 실제 구현 · 계산을 손으로 끝낸 뒤 코드로 확인하기</h2>
-<p>첫 셀은 사전 번호에서 행을 꺼내고 유사도를 계산합니다. 실행하기 전에 어느 행의 점수가 가장 클지 쓰세요. 자기 자신도 검색 결과에 포함하면 쿠폰이 공동 일 위예요. 동률에서 어떤 단어를 먼저 보여 줄지도 제품에서는 정해야 합니다. 점수가 같다는 사실과 출력 순서는 따로 기록해 두세요.</p>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4강 강의 교재 · 숫자만으로 단어의 의미를 표현할 수 있을까?</title><link rel="stylesheet" href="reader.css"></head><body><header><div class="wrap"><span>김지능의 LLM 개발기</span><a href="./?lesson=4">플레이어 ↗</a></div></header><main class="wrap document"><p class="eyebrow">4강 · 강의 교재</p><h1>숫자만으로 단어의 의미를 표현할 수 있을까?</h1><p>예상 정독 30~40분 · 손계산과 코드 추적 포함</p><details><summary>이 강의 목차</summary><nav><a href="#section-0">① 상황 발생 — 사과 1번, 바나나 2번, 자동차 3번의 함정</a><a href="#section-1">② 사고 과정 — 의미를 담는 &#x27;성격 레이더 차트&#x27; 발명</a><a href="#section-2">③ 원리 학습 — 임베딩·유사도부터 NumPy·스케일링·K-means·시각화까지</a><a href="#section-3">④ 직접 실험 — 손계산 3종 세트 (코사인 유사도 · 스케일링 · K-means 중심)</a><a href="#section-4">⑤ 실제 구현 — NumPy · StandardScaler · K-means(Titanic 과제 5) 코드</a><a href="#section-5">⑥ 의사결정 — 김지능의 4강 설계서 &amp; 흔한 오해 3가지 격파</a><a href="#quiz">⑦ 개발 현황 &amp; 4강 기말 체크포인트 + 실전 연습문제</a></nav></details>
+<blockquote>
+<p><strong>LLM 핵심 개념:</strong> 벡터(Vector) · 차원(Dimension) · 좌표 공간 · 임베딩(Embedding) · 내적(Dot Product) · 유클리드 거리 vs 코사인 유사도(Cosine Similarity)<br/>
+<strong>함께 녹인 대학 수업:</strong><br/>
+- 「인공지능의 활용」 2주: NumPy 기초(<code>arange</code>/<code>zeros</code>/<code>ones</code>/<code>eye</code>/<code>diag</code>, 균등·정규 난수, <code>where</code>/<code>all</code>/<code>any</code>, <code>argsort</code>/<code>argmax</code>/<code>argmin</code>, <code>dot</code>)<br/>
+- 「인공지능의 활용」 5주 &amp; 「데이터분석개론」 11주: 스케일 조정(Min-Max 정규화 vs Z-score 표준화 <code>StandardScaler</code>)<br/>
+- 「인공지능의 활용」 14주 &amp; 「데이터분석개론」 11주: 거리 &amp; K-means 군집화(중심 갱신 손계산, 엘보 <code>inertia</code>, <code>silhouette_score</code>, Titanic 과제 5)<br/>
+- 「인공지능의 활용」 4주 &amp; 「데이터분석개론」 7주: 시각화 3종(Matplotlib, seaborn, Plotly)<br/>
+<strong>이번 강의를 다 읽고 나면 스스로 답할 수 있어야 하는 질문 6가지:</strong><br/>
+1. <code>사과=1, 바나나=2, 자동차=3</code> 같은 숫자 1개(스칼라) 대신 왜 <strong>숫자 여러 개의 묶음(벡터·임베딩)</strong>이 필요할까?<br/>
+2. <strong>유클리드 거리</strong>와 <strong>코사인 유사도</strong>는 각각 무엇을 재고, 왜 LLM 임베딩에서는 코사인 유사도를 많이 쓸까?<br/>
+3. NumPy의 <code>argmax</code>/<code>argsort</code>/<code>where</code>/<code>dot</code>는 AI 코드에서 각각 무엇을 하는 함수일까?<br/>
+4. 거리 기반 모델(K-means, KNN)을 돌리기 전에 <strong>왜 Min-Max 정규화나 StandardScaler 표준화를 반드시 해야 할까?</strong><br/>
+5. <strong>K-means 군집화</strong>는 어떤 순서로 중심을 옮기며, 최적의 군집 개수 <code>k</code>는 <strong>엘보 그래프</strong>와 <strong>실루엣 계수</strong>로 어떻게 고를까?<br/>
+6. 데이터의 관계·분포·추세를 눈으로 볼 때 <strong>Matplotlib, seaborn, Plotly</strong> 중 무엇을 언제 고를까?</p>
+</blockquote>
+<hr/>
+<h2 id="section-0">① 상황 발생 — 사과 1번, 바나나 2번, 자동차 3번의 함정</h2>
+<p>3강에서 김지능은 BPE 토크나이저를 완성해 모든 단어에 깔끔한 ID 번호를 붙였습니다. 예를 들어 어휘 사전에 <code>사과 = 1번</code>, <code>바나나 = 2번</code>, <code>자동차 = 3번</code>이라고 적혔다고 해 봅시다.</p>
+<p>그런데 김지능이 이 숫자로 문장을 계산하려다 이상한 점을 발견합니다.</p>
+<blockquote>
+<p><em>"어? <code>사과(1)</code> 더하기 <code>바나나(2)</code>는 <code>자동차(3)</code>랑 같네? 게다가 번호상으로는 <code>사과(1)</code>랑 <code>바나나(2)</code>의 차이도 <code>1</code>, <code>바나나(2)</code>랑 <code>자동차(3)</code>의 차이도 <code>1</code>이야! 컴퓨터 눈에는 </em><em>사과와 바나나가 비슷한 과일</em><em>이고 </em><em>자동차는 전혀 다른 탈것</em><em>이라는 사실이 아예 안 보이잖아!"</em></p>
+</blockquote>
+<p>그동안 우리가 붙인 토큰 ID(<code>1, 2, 3</code>)는 그저 <strong>출석 번호표</strong>에 불과했습니다. 출석 번호 1번 김철수와 2번 나영희가 번호가 가깝다고 해서 성격이나 키가 비슷한 게 아닌 것처럼요!</p>
+<hr/>
+<h2 id="section-1">② 사고 과정 — 의미를 담는 '성격 레이더 차트' 발명</h2>
+<p>김지능은 생각했습니다. <em>"숫자 1개짜리 출석 번호로는 절대 단어의 뜻을 담을 수 없다. 그렇다면 </em><em>여러 개의 질문 점수</em><em>를 한꺼번에 묶어서 표현하면 어떨까?"</em></p>
+<p>게임 캐릭터의 능력치(공격력, 방어력, 마법력, 속도)를 떠올려 봅시다! 단어마다 3가지 기준 점수를 매겨 보는 거예요.
+- 질문 1: <strong>음식인가요?</strong> (0~10점)
+- 질문 2: <strong>바퀴가 있나요?</strong> (0~10점)
+- 질문 3: <strong>달콤한가요?</strong> (0~10점)</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: center;">단어</th>
+<th style="text-align: center;">음식 점수</th>
+<th style="text-align: center;">바퀴 점수</th>
+<th style="text-align: center;">달콤함 점수</th>
+<th>좌표 (벡터)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>사과</strong></td>
+<td style="text-align: center;">9</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">8</td>
+<td><code>[9, 0, 8]</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>바나나</strong></td>
+<td style="text-align: center;">9</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">9</td>
+<td><code>[9, 0, 9]</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>자동차</strong></td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">10</td>
+<td style="text-align: center;">0</td>
+<td><code>[0, 10, 0]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>세상에, 표를 보세요! 이제 <strong><code>사과 [9, 0, 8]</code></strong>과 <strong><code>바나나 [9, 0, 9]</code></strong>는 숫자 배열이 거의 똑같아서 좌표 공간에서 딱 붙어 있고, <strong><code>자동차 [0, 10, 0]</code></strong>은 완전히 딴 동네에 떨어져 있습니다!</p>
+<p>이렇게 단어나 데이터를 <strong>여러 개의 숫자 묶음(좌표)</strong>으로 바꾸어 의미 있는 공간에 배치하는 기술을 바로 <strong>벡터(Vector)</strong>와 <strong>임베딩(Embedding)</strong>이라고 부릅니다!</p>
+<hr/>
+<h2 id="section-2">③ 원리 학습 — 임베딩·유사도부터 NumPy·스케일링·K-means·시각화까지</h2>
+<h3>3-1. 벡터, 차원, 임베딩의 기하학</h3>
+<ul>
+<li><strong>스칼라(Scalar):</strong> 숫자 딱 1개 (<code>5</code>, <code>3.14</code>)</li>
+<li><strong>벡터(Vector):</strong> 숫자를 순서대로 여러 개 묶어 놓은 화살표 또는 좌표 (<code>[9, 0, 8]</code>)</li>
+<li><strong>차원(Dimension):</strong> 벡터 안에 숫자가 몇 개 들어있는지(질문 개수)입니다. <code>[9, 0, 8]</code>은 <strong>3차원 벡터</strong>고, 실제 대형 LLM(예: 35B 모델)은 단어 하나를 <strong>4,096차원 ~ 8,192차원</strong> 벡터로 표현합니다!</li>
+<li><strong>임베딩(Embedding)의 마법:</strong> 수조 개의 문장을 학습한 LLM의 임베딩 공간에서는 단어 사이의 관계가 화살표(방향과 거리)로 저장됩니다. 유명한 예시로:
+  $<code>왕 - 남자 + 여자 \approx 여왕</code>$
+  <code>왕</code> 좌표에서 <code>남자</code> 성분을 빼고 <code>여자</code> 성분을 더하면 정말로 <code>여왕</code> 좌표 근처로 날아갑니다!</li>
+</ul>
+<hr/>
+<h3>3-2. 유사도 측정: 유클리드 거리 vs 코사인 유사도</h3>
+<p>두 벡터(단어 또는 데이터)가 얼마나 비슷한지 재는 대표적인 방법 2가지입니다.</p>
+<ol>
+<li><strong>유클리드 거리 (Euclidean Distance):</strong>
+   - 두 점 사이를 <strong>자로 잰 직선 거리</strong>입니다. 피타고라스 정리 그대로:
+     $<code>d(A, B) = \sqrt{(x_1 - x_2)^2 + (y_1 - y_2)^2}</code>$
+   - 값이 <strong>작을수록(<code>0</code>에 가까울수록)</strong> 두 점이 가깝고 비슷합니다. (K-means 군집화, KNN에서 주로 씁니다.)</li>
+<li><strong>코사인 유사도 (Cosine Similarity):</strong>
+   - 두 화살표의 <strong>길이는 무시하고, 가리키는 '방향(각도)'이 얼마나 같은지</strong> 잽니다!
+   - 공식: 두 벡터의 <strong>내적(Dot Product)</strong>을 각 벡터의 길이 곱으로 나눕니다.
+     $<code>\cos(\theta) = \frac{A \cdot B}{\|A\| \|B\|}</code>$
+   - 범위는 <code>-1</code> ~ <code>+1</code>:<ul>
+<li><strong><code>+1</code>:</strong> 완전히 같은 방향 (의미가 똑같음)</li>
+<li><strong><code>0</code>:</strong> 직각 90도 (전혀 관련 없음)</li>
+<li><strong><code>-1</code>:</strong> 정반대 방향 (반대 의미)</li>
+<li><strong>왜 LLM에서는 코사인 유사도를 많이 쓸까요?</strong> 긴 문서든 짧은 문서든 핵심 주제 방향이 같으면 비슷하다고 판단해야 하기 때문입니다!</li>
+</ul>
+</li>
+</ol>
+<hr/>
+<h3>3-3. NumPy 기초 완전 정복 <em>(인공지능의 활용 2주)</em></h3>
+<p>파이썬의 일반 <code>list</code>는 숫자가 수백만 개 모이면 계산이 너무 느립니다. 그래서 AI와 데이터 분석에서는 C언어 속도로 벡터와 행렬을 계산하는 <strong>NumPy(넘파이)</strong>를 씁니다! 기말고사 단골 함수를 4그룹으로 묶어 외우세요.</p>
+<ol>
+<li><strong>배열 생성 5총사:</strong>
+   - <code>np.arange(0, 10, 2)</code> → <code>0, 2, 4, 6, 8</code> (파이썬 <code>range</code>처럼 끝값 <code>10</code> 미포함!)
+   - <code>np.zeros((2, 3))</code> → <code>0</code>으로 가득 찬 2행 3열
+   - <code>np.ones((2, 3))</code> → <code>1</code>로 가득 찬 2행 3열
+   - <code>np.eye(3)</code> → 대각선만 <code>1</code>, 나머지 <code>0</code>인 3×3 <strong>단위행렬</strong>
+   - <code>np.diag([1, 2, 3])</code> → 대각선에 <code>[1, 2, 3]</code>을 넣은 행렬</li>
+<li><strong>난수(랜덤 숫자) 생성:</strong>
+   - <strong>균등 분포:</strong> <code>np.random.rand(3)</code> (0~1 사이 똑같은 확률), <code>np.random.uniform(low, high, size)</code>
+   - <strong>정규 분포(종 모양):</strong> <code>np.random.randn(3)</code> (평균 0, 표준편차 1), <code>np.random.normal(loc, scale, size)</code></li>
+<li><strong>조건·논리·정렬·인덱스 (LLM이 다음 토큰 1등 뽑을 때 진짜 씀!):</strong>
+   - <code>np.where(조건, 참일때값, 거짓일때값)</code> → 엑셀의 <code>IF</code> 함수!
+   - <code>np.all(배열)</code> (전부 참이면 True) / <code>np.any(배열)</code> (하나라도 참이면 True)
+   - <strong><code>np.argmax(arr)</code> / <code>np.argmin(arr)</code>:</strong> 최댓값/최솟값이 들어 있는 <strong>위치(인덱스 번호)</strong>를 반환! (값이 아님에 주의!)
+   - <strong><code>np.argsort(arr)</code>:</strong> 작은 값 순서대로 <strong>인덱스 번호</strong>를 정렬해 반환!</li>
+<li><strong>내적 (<code>np.dot(a, b)</code>):</strong> 두 벡터의 같은 자리끼리 곱해서 전부 더한 값 (<code>a1*b1 + a2*b2 + ...</code>).</li>
+</ol>
+<hr/>
+<h3>3-4. 스케일 조정: Min-Max 정규화 vs Z-score 표준화 <em>(인활 5주 · 데분 11주)</em></h3>
+<p>타이타닉 표에서 <code>Age(나이)</code>는 <code>0~80</code> 사이이고, <code>Fare(요금)</code>는 <code>0~500</code> 사이입니다. 이 상태로 유클리드 거리를 재면 어떻게 될까요? <strong>숫자 덩치가 큰 <code>Fare</code>가 거리를 혼자 다 지배해 버려서 <code>Age</code> 차이는 무시당합니다!</strong></p>
+<p>그래서 거리 기반 모델(K-means, KNN)을 쓰기 전에는 반드시 <strong>단위(스케일)를 맞춰 주는 스케일 조정</strong>을 해야 합니다.</p>
+<ol>
+<li><strong>Min-Max 정규화 (Normalization):</strong> 모든 값을 <strong>정확히 <code>0</code>과 <code>1</code> 사이</strong>로 압축합니다.
+   $<code>x_{norm} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}</code>$
+   - 장점: 범위가 <code>0~1</code>로 깔끔합니다. / 단점: 엄청나게 큰 이상치(예: 요금 500 혼자 튀어 있음)가 있으면 나머지 값들이 <code>0</code> 근처에 찌그러집니다.</li>
+<li><strong>Z-score 표준화 (<code>StandardScaler</code>):</strong> 평균을 <code>0</code>, 표준편차를 <code>1</code>로 맞춥니다.
+   $<code>z = \frac{x - \mu(평균)}{\sigma(표준편차)}</code>$
+   - 장점: 이상치에 Min-Max보다 훨씬 강하며, 데이터 분석·머신러닝에서 <strong>가장 표준</strong>으로 쓰입니다!</li>
+</ol>
+<hr/>
+<h3>3-5. K-means 군집화와 최적 k 선택 <em>(인활 14주 · 데분 11주 · 과제 5)</em></h3>
+<p>1강에서 배운 <strong>비지도학습(정답 <code>y</code> 없이 묶기)</strong>의 대표 알고리즘이 바로 <strong>K-means</strong>입니다!</p>
+<h4>작동 순서 4단계 (반드시 이해하기!)</h4>
+<ol>
+<li><strong>초기화:</strong> 묶고 싶은 개수 <code>k</code>를 정하고, 아무 위치에 중심점(Centroid) <code>k</code>개를 찍습니다.</li>
+<li><strong>할당(배정):</strong> 모든 데이터 점들이 자기와 <strong>유클리드 거리가 가장 가까운 중심점</strong> 팀으로 들어갑니다.</li>
+<li><strong>중심 갱신:</strong> 각 팀에 모인 점들의 <strong>평균 좌표</strong>를 새로 계산해 중심점을 그 자리로 이사시킵니다!</li>
+<li><strong>반복:</strong> 중심점이 더 이상 움직이지 않을 때까지 2~3번을 반복합니다.</li>
+</ol>
+<h4>최적의 군집 개수 <code>k</code>는 어떻게 정할까요?</h4>
+<ul>
+<li><strong>엘보 방법 (Elbow Method / <code>inertia</code>):</strong> <code>k</code>를 1, 2, 3, 4...로 늘려가며 각 점과 중심 사이 거리의 제곱합(<code>inertia</code>)을 그립니다. <code>inertia</code>가 급격히 떨어지다가 <strong>팔꿈치(Elbow)처럼 완만하게 꺾이는 지점</strong>을 선택합니다!</li>
+<li><strong>실루엣 계수 (<code>silhouette_score</code>):</strong> 내 팀 친구들과는 가깝고, 다른 팀과는 얼마나 멀리 떨어져 있는지 <code>-1 ~ +1</code> 점수로 잽니다. <strong><code>+1</code>에 가까울수록(높을수록) 깔끔하게 잘 묶인 것</strong>입니다!</li>
+</ul>
+<hr/>
+<h3>3-6. 목적별 시각화 3종: Matplotlib · seaborn · Plotly <em>(인활 4주 · 데분 7주)</em></h3>
+<p>데이터를 모델에 넣기 전 눈으로 분포와 관계를 보는 <strong>시각화</strong>도 시험 단골입니다! 목적에 맞는 그래프와 도구를 정확히 짝지어 두세요.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>목적</th>
+<th>추천 그래프</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>추세 (시간 변화)</strong></td>
+<td>선 그래프 (<code>plot</code> / <code>lineplot</code>)</td>
+</tr>
+<tr>
+<td><strong>관계 (두 숫자 상관)</strong></td>
+<td>산점도 (<code>scatter</code> / <code>scatterplot</code> / <strong><code>regplot</code></strong> 추세선 포함)</td>
+</tr>
+<tr>
+<td><strong>빈도·카테고리 비교</strong></td>
+<td>막대 그래프 (<code>bar</code> / <strong><code>countplot</code></strong> 범주별 개수 세기)</td>
+</tr>
+<tr>
+<td><strong>분포·이상치 확인</strong></td>
+<td>히스토그램 (<code>hist</code>), 상자그림 (<code>boxplot</code>), <strong><code>violinplot</code></strong>, <strong><code>swarmplot</code></strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Matplotlib (<code>plt</code>):</strong> 가장 기본 도화지. <code>plt.subplot(1, 2, 1)</code>로 여러 그래프를 나란히 배치할 수 있음.</li>
+<li><strong>seaborn (<code>sns</code>):</strong> Matplotlib 위에서 통계 그래프를 예쁘게 그려 줌 (<code>regplot</code>, <code>countplot</code>, <code>violinplot</code>, <code>swarmplot</code>, 여러 조건별로 쪼개 그리는 <strong><code>FacetGrid</code></strong>).</li>
+<li><strong>Plotly (<code>px</code>):</strong> 마우스를 올리면 값이 뜨고 확대/축소되는 <strong>대화형(Interactive) 그래프</strong> (대화형 산점도, 여러 열을 한 번에 잇는 <strong>평행좌표 <code>parallel_coordinates</code></strong>).</li>
+</ul>
+<hr/>
+<h2 id="section-3">④ 직접 실험 — 손계산 3종 세트 (코사인 유사도 · 스케일링 · K-means 중심)</h2>
+<h3>실험 A. 3차원 단어 벡터 코사인 유사도 손계산</h3>
+<p>아까 표에서 본 두 단어를 다시 가져옵시다. (계산이 쉽도록 조금 작은 숫자로 써 볼게요!)
+- <code>사과</code> <code>A = [3, 0, 4]</code> → 길이 <code>\|A\| = \sqrt{3^2 + 0^2 + 4^2} = \sqrt{25} = 5</code>
+- <code>자동차</code> <code>B = [0, 5, 0]</code> → 길이 <code>\|B\| = \sqrt{0^2 + 5^2 + 0^2} = 5</code>
+- <code>바나나</code> <code>C = [3, 0, 4]</code>에 아주 가까운 <code>[4, 0, 3]</code> → 길이 <code>\|C\| = \sqrt{16 + 9} = 5</code></p>
+<ol>
+<li><strong><code>사과</code>와 <code>자동차</code> 내적 &amp; 코사인 유사도:</strong>
+   - 내적 <code>A \cdot B = (3\times 0) + (0\times 5) + (4\times 0) = 0</code>
+   - 코사인 유사도 = <code>\frac{0}{5 \times 5} = 0</code> (직각, 전혀 무관!)</li>
+<li><strong><code>사과</code>와 <code>바나나</code> 내적 &amp; 코사인 유사도:</strong>
+   - 내적 <code>A \cdot C = (3\times 4) + (0\times 0) + (4\times 3) = 12 + 0 + 12 = 24</code>
+   - 코사인 유사도 = <code>\frac{24}{5 \times 5} = \frac{24}{25} = 0.96</code> (거의 1에 가까움, 매우 유사!)</li>
+</ol>
+<hr/>
+<h3>실험 B. 두 점 유클리드 거리 &amp; K-means 중심 갱신 1회 손계산 <em>(기말 최빈출!)</em></h3>
+<p>2차원 평면에 점 4개가 있고, <code>k=2</code>로 묶으려 합니다.
+- 점들: <code>P_1(0, 0)</code>, <code>P_2(2, 0)</code>, <code>P_3(8, 6)</code>, <code>P_4(10, 8)</code>
+- 초기 중심점: <code>C_1 = (1, 1)</code>, <code>C_2 = (9, 5)</code></p>
+<ol>
+<li><strong>거리 계산 및 배정:</strong>
+   - <code>P_1(0,0)</code>에서 <code>C_1(1,1)</code>까지 거리: <code>\sqrt{(0-1)^2 + (0-1)^2} = \sqrt{2} \approx 1.41</code><br/>
+<code>C_2(9,5)</code>까지는 <code>\sqrt{81 + 25} = \sqrt{106} \approx 10.3</code> → <strong><code>C_1</code> 팀!</strong>
+   - 같은 방식으로 <code>P_2(2,0)</code>도 <strong><code>C_1</code> 팀</strong>, <code>P_3(8,6)</code>과 <code>P_4(10,8)</code>은 <strong><code>C_2</code> 팀</strong>!</li>
+<li><strong>새 중심점(Centroid) 계산 — 팀별 x평균, y평균!</strong>
+   - <strong>새 <code>C_1</code>:</strong> <code>P_1(0,0)</code>과 <code>P_2(2,0)</code>의 평균 → <code>≤ft(\frac{0+2}{2}, \frac{0+0}{2}\right) = (1, 0)</code>
+   - <strong>새 <code>C_2</code>:</strong> <code>P_3(8,6)</code>과 <code>P_4(10,8)</code>의 평균 → <code>≤ft(\frac{8+10}{2}, \frac{6+8}{2}\right) = (9, 7)</code></li>
+</ol>
+<p>끝! K-means 손계산은 딱 이것만 하시면 됩니다: <strong>(1) 각 점과 중심 거리 비교해 팀 배정 → (2) 같은 팀 점들의 <code>x, y</code> 평균으로 중심 갱신!</strong></p>
+<hr/>
+<h2 id="section-4">⑤ 실제 구현 — NumPy · StandardScaler · K-means(Titanic 과제 5) 코드</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="n">names</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">"쿠폰"</span><span class="p">,</span> <span class="s2">"할인"</span><span class="p">,</span> <span class="s2">"회의"</span><span class="p">])</span>
-<span class="n">vectors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-<span class="n">query</span> <span class="o">=</span> <span class="n">vectors</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="n">scores</span> <span class="o">=</span> <span class="n">vectors</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">query</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">vectors</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">query</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">scores</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">names</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">scores</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)])</span>
-<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">.6</span><span class="p">])</span>
-</code></pre></div>
-<p>두 번째 셀의 승객 자료에는 생존 열을 일부러 넣었어요. 입력 열 두 개를 이름으로 골라야 그 열이 섞이지 않습니다. 처음에는 원래 단위에서 풀고 다음에 표준화해 다시 풀어 보세요. 중심 숫자가 갑자기 음수가 돼도 나이가 음수가 된 게 아니에요. 원단위로 되돌린 중심을 보고 승객 성격을 설명합니다. 그룹 번호는 번호표라서 실행 도구가 바뀌면 서로 바뀔 수 있어요.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">KMeans</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">KMeans</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">silhouette_score</span>
-<span class="n">people</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"age"</span><span class="p">:[</span><span class="mi">20</span><span class="p">,</span><span class="mi">22</span><span class="p">,</span><span class="mi">40</span><span class="p">,</span><span class="mi">42</span><span class="p">],</span> <span class="s2">"fare"</span><span class="p">:[</span><span class="mi">10</span><span class="p">,</span><span class="mi">10</span><span class="p">,</span><span class="mi">30</span><span class="p">,</span><span class="mi">30</span><span class="p">],</span> <span class="s2">"survived"</span><span class="p">:[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]})</span>
-<span class="n">X</span> <span class="o">=</span> <span class="n">people</span><span class="p">[[</span><span class="s2">"age"</span><span class="p">,</span><span class="s2">"fare"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
-<span class="n">m</span> <span class="o">=</span> <span class="n">KMeans</span><span class="p">(</span><span class="n">n_clusters</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="n">X</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">]],</span> <span class="n">n_init</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
-<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">inertia_</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">cluster_centers_</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">labels_</span><span class="p">)</span>
-<span class="n">scale</span> <span class="o">=</span> <span class="n">StandardScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
-<span class="n">Z</span> <span class="o">=</span> <span class="n">scale</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">):</span>
-    <span class="n">model</span> <span class="o">=</span> <span class="n">KMeans</span><span class="p">(</span><span class="n">n_clusters</span><span class="o">=</span><span class="n">k</span><span class="p">,</span> <span class="n">n_init</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">Z</span><span class="p">)</span>
-    <span class="n">score</span> <span class="o">=</span> <span class="n">silhouette_score</span><span class="p">(</span><span class="n">Z</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">labels_</span><span class="p">)</span> <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">inertia_</span><span class="p">,</span> <span class="n">score</span><span class="p">,</span> <span class="n">scale</span><span class="o">.</span><span class="n">inverse_transform</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">cluster_centers_</span><span class="p">))</span>
+
+<span class="c1"># 1. NumPy 기초 &amp; 코사인 유사도 (인활 2주)</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
+<span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="n">cos_sim</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">c</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"코사인 유사도:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">cos_sim</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>  <span class="c1"># 0.96</span>
+
+<span class="n">probs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"1등 토큰 인덱스:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">probs</span><span class="p">))</span>  <span class="c1"># 1 (값 0.7의 위치!)</span>
+
+<span class="c1"># 2. Titanic 과제 5: 정답(Survived) 제거 후 표준화 + K-means 군집화</span>
+<span class="c1"># X = df[["Pclass", "Sex_num", "Age", "Fare"]].dropna()  # Survived 없음!</span>
+<span class="n">scaler</span> <span class="o">=</span> <span class="n">StandardScaler</span><span class="p">()</span>
+<span class="n">X_scaled</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+
+<span class="n">km</span> <span class="o">=</span> <span class="n">KMeans</span><span class="p">(</span><span class="n">n_clusters</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">clusters</span> <span class="o">=</span> <span class="n">km</span><span class="o">.</span><span class="n">fit_predict</span><span class="p">(</span><span class="n">X_scaled</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"inertia(엘보):"</span><span class="p">,</span> <span class="n">km</span><span class="o">.</span><span class="n">inertia_</span><span class="p">,</span> <span class="s2">"실루엣 점수:"</span><span class="p">,</span> <span class="n">silhouette_score</span><span class="p">(</span><span class="n">X_scaled</span><span class="p">,</span> <span class="n">clusters</span><span class="p">))</span>
+
+<span class="c1"># 3. 군집 특성 해석: df["cluster"] = clusters 후, df.groupby("cluster").mean()으로 해석!</span>
 </code></pre></div>
-<p>어떤 그림이 필요한지 먼저 결정해 보죠. 나이와 요금이 함께 변하는지 물으면 한 점이 한 승객인 산점도가 알맞아요. 두 점이 겹칠 수 있으니 점 개수가 곧 사람 수라고 읽지 마세요. 그룹별 인원을 비교할 때는 막대의 높이를 쓰고, 가로축에 순서가 있는 그룹 수를 따라 관성의 감소를 읽을 때는 선을 씁니다. 나이 구간별 도수는 히스토그램, 여러 그룹의 중앙값과 사분위 범위는 상자그림을 고르세요. 표본 네 명으로 그린 부드러운 밀도 곡선에는 실제로 관측하지 않은 구간도 채워집니다. 작은 표라면 원래 점 네 개도 옆에 보여 주세요.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">plotly.express</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">px</span>
-<span class="n">p</span> <span class="o">=</span> <span class="n">people</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">group</span><span class="o">=</span><span class="n">m</span><span class="o">.</span><span class="n">labels_</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span>
-<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">3</span><span class="p">))</span>
-<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">age</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">fare</span><span class="p">)</span>
-<span class="n">sns</span><span class="o">.</span><span class="n">countplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">p</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"group"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-<span class="n">ks</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">]</span>
-<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ks</span><span class="p">,</span> <span class="p">[</span><span class="n">KMeans</span><span class="p">(</span><span class="n">n_clusters</span><span class="o">=</span><span class="n">k</span><span class="p">,</span> <span class="n">n_init</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span><span class="o">.</span><span class="n">inertia_</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">ks</span><span class="p">],</span> <span class="s2">"o-"</span><span class="p">)</span>
-<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"inertia"</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-<span class="n">px</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"age"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"fare"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"group"</span><span class="p">,</span> <span class="n">hover_data</span><span class="o">=</span><span class="p">[</span><span class="s2">"age"</span><span class="p">,</span><span class="s2">"fare"</span><span class="p">])</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-</code></pre></div>
-<h2 id="section-5">⑥ 의사결정 · 같은 그림으로 세 질문에 답할 수 있을까</h2>
-<p>김지능이 결과를 내보이자 동료가 묻습니다. “젊은 승객 그룹에 있으면 생존하나요?” 지금 중심은 나이와 요금이 비슷한 사람을 요약할 뿐입니다. 작은 표에서는 각 그룹에 생존 한 명, 사망 한 명이 있어요. 중심에서 생존률이 결정되지 않죠. 새 승객의 생존을 예측하려면 정답이 있는 자료를 분리해서 훈련하고 따로 둔 승객에서 성능을 채점해야 합니다. 그때는 표준화를 위한 평균과 표준편차도 훈련 자료에서만 구하세요.</p>
-<p>동료에게 세 가지 답을 보여 주세요. 쿠폰과 같은 쓰임의 말을 찾을 때는 문맥 벡터의 코사인, 승객을 묶을 때는 단위 차이를 검토한 뒤의 거리, 그룹이 갈라진 이유를 설명할 때는 원단위 중심과 개별 자료입니다. 이 세 답을 모두 ‘비슷하다’고만 말하면 무엇을 측정했는지 잊게 돼요. 결과 옆에는 쓴 축과 단위, 계산법, 비교 대상을 짧게 적습니다.</p>
-<h2 id="section-6">⑦ 개발 현황 · 다음 단어를 고를 준비</h2>
-<p>김지능의 사전에는 이제 토큰 번호와 그 번호로 찾아갈 좌표가 함께 있습니다. 그런데 쿠폰과 할인이 비슷하다는 사실만으로 ‘쿠폰’ 다음에 ‘할인’이 실제로 자주 나오는지는 알 수 없죠. 다음 시간에는 좌표에서 잠시 눈을 돌려 문장 안에서 어떤 단어 바로 뒤에 어떤 단어가 나오는지 셉니다. 오늘 노트에 ‘번호, 좌표, 문맥을 센 횟수’를 따로 적어 두세요. 내일은 이 셋을 섞었을 때 터지는 오류를 다룹니다.</p>
-<h2 id="section-7">정독 노트 · 종이에 그린 좌표를 실제 배열로 옮기기</h2>
-<h3>입력의 모양을 먼저 읽는다</h3>
-<p>세 단어를 두 축 위에 놓은 실험에서 배열의 모양은 (3, 2)다. 세 행이 단어이고 두 열은 관측한 문맥이다. 배열을 처음 다룰 때에는 같은 숫자로 모양만 다른 두 입력을 만들어 본다. 한 단어의 두 성분을 꺼낸 벡터는 (2,)이고 한 단어를 표 한 행으로 남긴 결과는 (1, 2)다. 하나의 단어에 대한 질의와 단어 여러 개가 들어 있는 묶음을 받는 함수가 서로 다른 모양을 요구할 수 있다. 오류 메시지를 보자마자 숫자를 섞어 다시 배열하기 전에 각 축의 뜻을 한 줄씩 적어 둔다.</p>
-<p>처음부터 무작위 숫자로 계산하면 답이 틀렸는지 눈치채기 어렵다. 먼저 단위행렬을 쓴다. 갈아 끼워도 입력이 그대로 나오는 곱셈이기 때문이다. 그다음 대각선에 1과 10을 둔다. 첫 번째 축은 그대로이고 둘째 축만 열 배가 되어야 맞다. 이 두 가지 경우는 모양뿐 아니라 행과 열의 방향까지 확인하는 작은 시험이 된다.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="n">V</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">3.</span><span class="p">,</span><span class="mf">1.</span><span class="p">],[</span><span class="mf">6.</span><span class="p">,</span><span class="mf">2.</span><span class="p">],[</span><span class="mf">1.</span><span class="p">,</span><span class="mf">3.</span><span class="p">]])</span>
-<span class="n">ids</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">V</span><span class="p">))</span>
-<span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">))</span>
-<span class="n">out</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">V</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">V</span><span class="p">)</span>
-<span class="n">scaled</span> <span class="o">=</span> <span class="n">V</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">10</span><span class="p">])</span>
-<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">scaled</span><span class="p">,</span> <span class="p">[[</span><span class="mi">3</span><span class="p">,</span><span class="mi">10</span><span class="p">],[</span><span class="mi">6</span><span class="p">,</span><span class="mi">20</span><span class="p">],[</span><span class="mi">1</span><span class="p">,</span><span class="mi">30</span><span class="p">]])</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">V</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">V</span><span class="p">[[</span><span class="mi">0</span><span class="p">]]</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">V</span><span class="p">[:,</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">V</span><span class="p">[:,</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"쇼핑"</span><span class="p">,</span> <span class="s2">"일정"</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">V</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">V</span> <span class="o">==</span> <span class="mi">0</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">V</span><span class="p">[:,</span><span class="mi">0</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">V</span><span class="p">[:,</span><span class="mi">0</span><span class="p">]))</span>
-</code></pre></div>
-<p>맨 마지막 두 값은 크기 자체가 아니라 위치다. 가장 큰 쇼핑 횟수 6의 위치는 1번 행, 가장 작은 값 1의 위치는 2번 행이다. 토큰 번호가 의미 좌표와 다르다는 이야기와 닮았다. 최대 점수를 원할 때 행 번호를 보고하지 않도록 구분한다. 0보다 작은 값이 하나라도 있는지 찾는 것과 모든 값이 0보다 작은지 검사하는 것도 다르다. 표준화를 거친 벡터에서는 음수가 자연스럽기 때문에 무엇을 검사할지 먼저 정한다.</p>
-<h3>난수는 정답을 알고 쓰는 연습 재료다</h3>
-<p>균등분포에서 뽑으면 정해진 구간 안의 같은 길이 구간에 떨어질 확률이 같다. 정규분포에서는 평균 근처에 더 모이고 양끝으로 갈수록 드물다. 실험을 다시 확인하기 위해 난수 시드를 고정한다. 시드는 표본의 생성 과정을 되풀이하게 해 주지만 그 표본이 전체 모집단을 잘 대표한다고 보장하지 않는다. 관찰 수가 여섯 개뿐일 때 히스토그램의 빈 칸으로 분포 전체의 모양을 단정할 수 없는 이유다.</p>
-<div class="highlight"><pre><span></span><code><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
-<span class="n">uniform</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">600</span><span class="p">)</span>
-<span class="n">normal</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">600</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">uniform</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">uniform</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">normal</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">normal</span><span class="o">.</span><span class="n">std</span><span class="p">())</span>
-</code></pre></div>
-<p>분포를 그릴 때에는 두 그림이 같은 가로축을 쓰는지 본다. 한쪽은 -1에서 1, 한쪽은 -4에서 4까지 보이게 하면 면적이나 꼬리 길이가 주는 인상이 달라진다. 실제 승객 요금처럼 한쪽에 긴 꼬리가 있으면 평균과 표준편차 자체가 큰 값에 끌린다. 표준화가 그 큰 값의 존재를 지우지 않는다. 큰 값을 발견했다면 기록 오류인지 실제 일등석 요금인지 먼저 데이터의 뜻을 확인한다.</p>
-<h3>가운데를 지나게 하면 모든 것이 같아질까</h3>
-<p>원래 승객 표의 나이 평균은 31세, 모집단 방식 표준편차는 √101세다. 요금 평균은 20, 표준편차는 10이다. 따라서 갑의 표준화 좌표는 (-11/√101, -1), 을은 (-9/√101, -1)이다. 직접 두 점의 거리부터 구한 뒤 표준화한 공간에서 군집 중심을 다시 계산해 본다. 같은 승객들이 여전히 한 그룹이어도 관성의 절대 수치는 달라진다. 원단위 계산의 관성과 표준화 공간의 관성을 그대로 비교해 ‘성능이 올랐다’고 결론 내릴 수 없다. 거리를 재는 자가 바뀌었기 때문이다.</p>
-<p>어느 열의 값이 모든 승객에서 똑같다면 그 열은 현재 표 안에서 둘을 구분할 힘이 없다. 표준편차가 0인 열에 직접 나누기를 적용하면 계산할 수 없다. 라이브러리가 어떤 규칙으로 이 열을 통과시키는지 같은 요금만 있는 표를 만들어 출력해 보자. 나중에 새 승객에게 다른 요금이 처음 나타나면 그때의 출력이 어떤 단위로 해석되는지도 실제 변환기에 넣어서 확인한다.</p>
-<h3>어떤 그림이 어떤 오해를 막는가</h3>
-<p>승객이 네 명뿐이라면 점 네 개를 모두 보이는 것이 출발점이다. 같은 위치에 여러 승객이 있다면 점의 투명도나 개수 표시를 쓰고 원래 인원을 함께 적는다. 요금 분포를 비교할 때 violinplot은 추정 밀도를 매끄럽게 보여 준다. 작은 표에서는 점이 없는 곳도 채워져 보이므로 swarmplot으로 실제 관측을 함께 살핀다. regplot의 직선은 두 변수의 관계를 요약한다. 그 선만 보고 나이가 요금을 올렸다고 말할 근거는 없다. 등급 같은 세 번째 변수가 둘 모두에 연결될 수 있기 때문이다.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">plotly.express</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">px</span>
-<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
-<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">people</span><span class="o">.</span><span class="n">age</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="p">[</span><span class="mi">19</span><span class="p">,</span><span class="mi">25</span><span class="p">,</span><span class="mi">35</span><span class="p">,</span><span class="mi">45</span><span class="p">])</span>
-<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">people</span><span class="o">.</span><span class="n">fare</span><span class="p">)</span>
-<span class="n">sns</span><span class="o">.</span><span class="n">regplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">p</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"age"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"fare"</span><span class="p">,</span> <span class="n">ci</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
-<span class="n">sns</span><span class="o">.</span><span class="n">violinplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">p</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"group"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"age"</span><span class="p">,</span> <span class="n">cut</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
-<span class="n">sns</span><span class="o">.</span><span class="n">swarmplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">p</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"group"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"age"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-<span class="n">sns</span><span class="o">.</span><span class="n">FacetGrid</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">col</span><span class="o">=</span><span class="s2">"group"</span><span class="p">,</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">map_dataframe</span><span class="p">(</span><span class="n">sns</span><span class="o">.</span><span class="n">scatterplot</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"age"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"fare"</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-<span class="n">px</span><span class="o">.</span><span class="n">parallel_coordinates</span><span class="p">(</span><span class="n">people</span><span class="p">,</span> <span class="n">dimensions</span><span class="o">=</span><span class="p">[</span><span class="s2">"age"</span><span class="p">,</span><span class="s2">"fare"</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">m</span><span class="o">.</span><span class="n">labels_</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">))</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-</code></pre></div>
-<p>FacetGrid에서 패널마다 가로·세로축 범위를 똑같이 두면 서로 다른 그룹의 위치를 직접 비교하기 쉽다. 평행좌표에서는 한 승객이 한 선이고, 선이 나이와 요금 축의 서로 다른 위치를 연결한다. 선이 겹치면 원래 사람이 몇 명인지 살피기 어렵다. 어느 시각화를 택하든 ‘점 또는 선 하나가 무엇인가’를 그림 아래에 써 보자. 예쁜 그림을 고르는 것보다 질문을 제대로 읽고 원래 값으로 돌아갈 수 있는지가 우선이다.</p>
-<h3>혼자 채점하는 실습 기록</h3>
-<p>먼저 원자료에서 중심 두 개를 손으로 구하고, 가로축 단위만 바꾸어 같은 계산을 반복한다. 다음에는 표준화된 자료에서 손계산과 코드가 같은지 본다. 결과에 그룹 번호가 반대로 붙었더라도 소속 승객의 집합이 같으면 같은 분할이다. 마지막에는 한 승객의 요금을 30에서 300으로 바꾼 뒤 세 그림을 다시 그린다. 어느 값 하나가 중심과 축 범위에 가장 크게 영향을 주었는지 수치와 원단위 문장으로 설명한다. 그렇게 설명할 수 있어야 새로운 단어 또는 새로운 승객이 들어왔을 때도 거리의 의미를 지킬 수 있다.</p>
-<h2 id="quiz">연습문제 · 지도를 다시 그리기</h2>
-<p>첫 문제예요. 쿠폰의 두 관측치를 모두 두 배로 늘리면 할인과의 내적, 코사인, 거리는 어떻게 바뀔까요? 손으로 먼저 계산해 보세요.</p>
-<p>새 쿠폰은 육과 이라서 할인과 같은 점이에요. 내적은 사십으로 두 배, 코사인은 그대로 일, 거리는 영입니다. 길이와 방향과 위치를 각각 검사하면 세 답이 서로 달라도 이유를 댈 수 있어요.</p>
-<p>두 번째 문제예요. 승객 갑을 한 번 더 복사해 같은 그룹에 넣으면 첫 번째 중심의 나이는 어떻게 되나요?</p>
-<p>스무 살, 스물두 살, 스무 살 세 값을 더해 셋으로 나누니 이십 점 육칠 살쯤 됩니다. 요금은 모두 십이라 그대로예요. 중복 기록 하나가 중심을 끌어당겼습니다. 실제로 같은 승객이 중복 수집된 것인지 같은 나이의 다른 사람인지 식별 정보로 구분해야 해요.</p>
-<p>세 번째 문제예요. 오늘 만든 네 명의 승객 표에서 그룹 수를 하나와 넷으로 두었을 때 파이썬에서 실루엣 점수를 계산할 수 있을까요? 이유도 말해 보세요.</p>
-<p>하나면 비교할 다른 그룹이 없고, 넷이면 모든 사람이 혼자예요. 이 구현에서 가능하려면 서로 다른 그룹의 개수가 둘 이상이고 점 개수보다 작아야 합니다. 일부 그룹에만 한 명이 있으면 그 사람의 실루엣은 영으로 처리해요.</p>
-<p>마지막 문제예요. 나이와 요금이 모두 같은 두 승객의 생존 결과가 다릅니다. 두 점 사이 거리와 이 두 열만 사용하는 분류기의 한계를 설명해 보세요.</p>
-<p>두 점의 거리는 영입니다. 입력이 똑같으면 같은 규칙으로 낸 예측도 같아요. 두 사람 중 누구에게 다른 정답을 줄지 정하려면 새로운 정보가 필요합니다. 그룹의 평균과 개인의 운명을 구분해서 읽을 수 있다면 오늘 실험은 끝입니다.</p><p><a href="./?lesson=4&amp;track=quiz">연습문제 듣기</a> · <a href="script-04.html">낭독 대본 보기</a></p></main></body></html>
+<hr/>
+<h2 id="section-5">⑥ 의사결정 — 김지능의 4강 설계서 &amp; 흔한 오해 3가지 격파</h2>
+<h3>6-1. 김지능의 4강 의사결정 기록 (ADR #04)</h3>
+<ul>
+<li><strong>결정 1 (단어 표현):</strong> 단순 토큰 ID 대신 <strong>다차원 벡터(임베딩)</strong>를 사용해 단어의 의미를 좌표 공간에 배치한다.</li>
+<li><strong>결정 2 (스케일링과 군집):</strong> 거리 기반 분석에서는 <code>StandardScaler</code>로 단위를 맞춘 뒤, 엘보(<code>inertia</code>)와 <code>silhouette_score</code>로 최적 <code>k</code>를 찾아 군집화하고 반드시 평균값으로 해석한다.</li>
+<li><strong>남겨진 질문(5강으로 연결):</strong> 자, 이제 단어를 숫자로 쪼개고(3강), 의미 좌표까지 만들었으니(4강), 드디어 <strong>다음에 나올 단어를 예측하는 프로그램</strong>을 만들어 볼 차례입니다! 그런데 가장 먼저 떠올린 통계 방식(빈도수 세기)으로 문장을 예측하려 하자 어떤 일이 벌어질까요?</li>
+</ul>
+<h3>6-2. 시험·실무에서 가장 많이 빠지는 오해 3가지</h3>
+<ul>
+<li><strong>오해 1: "<code>np.argmax(arr)</code>는 배열에서 가장 큰 '값'을 돌려준다."</strong></li>
+<li><strong>진실:</strong> 아닙니다! 가장 큰 값이 들어 있는 <strong>위치(인덱스 번호)</strong>를 돌려줍니다! (<code>max</code>와 헷갈리지 마세요!)</li>
+<li><strong>오해 2: "K-means는 군집 번호(<code>0, 1, 2</code>)를 붙여 줄 때 어떤 그룹인지 이름도 알아서 지어 준다."</strong></li>
+<li><strong>진실:</strong> 절대 아닙니다! 모델은 번호만 붙이고, <strong>반드시 사람이 각 군집의 평균 특징(예: 1등석 고액 여성 그룹)을 보고 해석</strong>해야 합니다.</li>
+<li><strong>오해 3: "Min-Max 정규화나 StandardScaler는 아무 때나 안 해도 결과가 똑같다."</strong></li>
+<li><strong>진실:</strong> K-means나 KNN처럼 거리를 재는 모델에서는 큰 숫자 열(<code>Fare</code>)이 작은 숫자 열(<code>Age</code>)을 짓눌러 버리므로 스케일링이 필수입니다.</li>
+</ul>
+<hr/>
+<h2 id="quiz">⑦ 개발 현황 &amp; 4강 기말 체크포인트 + 실전 연습문제</h2>
+<h3>7-1. 현재 프로젝트 개발 현황 (<code>4 / 30강 · 13.3%</code>)</h3>
+<ul>
+<li><strong>완성된 것:</strong> 벡터·임베딩·코사인 유사도, NumPy 핵심 함수, 스케일링(<code>Min-Max</code> vs <code>StandardScaler</code>), K-means(손계산·엘보·실루엣·Titanic 과제 5), 시각화 3종(Matplotlib·seaborn·Plotly)</li>
+<li><strong>다음에 마주할 벽 (5강 예고):</strong>
+  드디어 시즌 1의 마지막 5강입니다! 김지능은 방대한 문장에서 단어 등장 횟수를 세어 다음 단어를 맞히는 <strong>통계적 언어 모델(N-gram)</strong>을 만들고, 수업의 <strong>스팸 분류기(<code>CountVectorizer + MultinomialNB</code>)와 혼동행렬</strong>까지 비교한 뒤 왜 결국 <strong>시즌 2 인공신경망</strong>으로 넘어가야만 하는지 깨닫게 됩니다!</li>
+</ul>
+<h3>7-2. 오늘 회차 기말 핵심 체크포인트 (1분 총정리)</h3>
+<ul>
+<li>[ ] <strong>코사인 유사도:</strong> 방향 일치도(<code>-1\sim+1</code>), 내적을 길이 곱으로 나눔 (<code>dot / (\|A\|\|B\|)</code>)</li>
+<li>[ ] <strong>NumPy 핵심:</strong> <code>argmax</code>(최댓값 <strong>인덱스</strong>), <code>argsort</code>(정렬 <strong>인덱스</strong>), <code>where</code>(조건), <code>dot</code>(내적)</li>
+<li>[ ] <strong>스케일링:</strong> Min-Max(<code>0~1</code> 압축, 이상치 민감) vs <code>StandardScaler</code>(평균 0, 표준편차 1)</li>
+<li>[ ] <strong>K-means:</strong> 거리로 배정 → 평균으로 중심 갱신 / <strong>엘보(<code>inertia</code> 꺾이는 점)</strong> &amp; <strong>실루엣(높을수록 좋음)</strong></li>
+<li>[ ] <strong>시각화:</strong> 추세=선, 관계=<code>scatter</code>/<code>regplot</code>, 빈도=<code>countplot</code>, 분포=<code>hist</code>/<code>box</code>/<code>violin</code>, 대화형=Plotly</li>
+</ul>
+<hr/>
+<h3>7-3. 4강 실전 연습문제 (5문항) — 스스로 먼저 풀어 보세요!</h3>
+<p><strong>문제 1 (객관식 · NumPy):</strong> <code>arr = np.array([15, 42, 8, 99, 23])</code>일 때, <code>np.argmax(arr)</code>의 출력 결과는?
+1. <code>99</code>
+2. <code>3</code>
+3. <code>4</code>
+4. <code>8</code></p>
+<p><strong>문제 2 (객관식 · K-means 평가):</strong> K-means 군집화에서 적절한 군집 개수 <code>k</code>를 고르기 위한 지표 해석으로 옳은 것은?
+1. 실루엣 계수(<code>silhouette_score</code>)는 <code>-1</code>에 가까울수록 가장 잘 묶인 것이다.
+2. 엘보 그래프에서 <code>inertia</code>가 급격히 줄다가 완만해지는 꺾임 지점을 참고한다.
+3. <code>k</code>를 데이터 개수와 똑같이 잡는 것이 항상 최고다.
+4. K-means는 정답 라벨 <code>y</code>를 반드시 함께 넣어 학습시킨다.</p>
+<p><strong>문제 3 (객관식 · 시각화):</strong> 두 연속형 변수 사이의 관계와 추세선을 함께 그려 확인하고 싶을 때 가장 적절한 seaborn 함수는?
+1. <code>sns.countplot()</code>
+2. <code>sns.regplot()</code>
+3. <code>sns.violinplot()</code>
+4. <code>px.parallel_coordinates()</code></p>
+<p><strong>문제 4 (손계산 · K-means 중심 갱신):</strong> 2차원 평면에서 군집 1에 배정된 점이 <code>(2, 4)</code>, <code>(4, 6)</code>, <code>(6, 2)</code> 세 개라면, 갱신된 군집 1의 새 중심점(Centroid) 좌표는?</p>
+<p><strong>문제 5 (개념 서술 · 스케일링):</strong> 타이타닉 승객 데이터로 K-means 군집화를 수행하기 전에 <code>Age</code>(0~80)와 <code>Fare</code>(0~500) 열에 <code>StandardScaler</code>를 적용해야 하는 이유를 2문장 이내로 설명하시오.</p>
+<hr/>
+<h4>[정답 및 해설]</h4>
+<ul>
+<li><strong>문제 1 정답: 2번</strong> — 최댓값 <code>99</code>가 들어 있는 <strong>인덱스 번호</strong>가 <code>0, 1, 2, 3</code> 즉 <code>3</code>입니다!</li>
+<li><strong>문제 2 정답: 2번</strong> — 실루엣 계수는 <code>+1</code>에 가까울수록 좋고, K-means는 비지도학습이라 정답 <code>y</code>가 없습니다.</li>
+<li><strong>문제 3 정답: 2번</strong> — <code>sns.regplot()</code>은 산점도와 회귀 추세선을 함께 그려 관계를 보여줍니다.</li>
+<li><strong>문제 4 정답: <code>(4, 4)</code></strong> — <code>x</code>좌표 평균 <code>(2+4+6)/3 = 4</code>, <code>y</code>좌표 평균 <code>(4+6+2)/3 = 4</code>입니다.</li>
+<li><strong>문제 5 모범 답안:</strong> K-means는 두 점 사이의 유클리드 거리를 기반으로 군집을 나누기 때문에, 값의 범위가 훨씬 큰 <code>Fare</code> 변수가 거리 계산을 압도해 <code>Age</code>의 영향력이 무시될 수 있다. 따라서 <code>StandardScaler</code>로 모든 변수의 평균을 0, 표준편차를 1로 맞춰 공정하게 거리를 비교해야 한다.</li>
+</ul><p><a href="./?lesson=4&amp;track=quiz">연습문제 듣기</a> · <a href="script-04.html">낭독 대본 보기</a></p></main></body></html>

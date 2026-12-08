@@ -1,113 +1,246 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3강 강의 교재 · 모든 단어에 번호를 붙여 보자</title><link rel="stylesheet" href="reader.css"></head><body><header><div class="wrap"><span>김지능의 LLM 개발기</span><a href="./?lesson=3">플레이어 ↗</a></div></header><main class="wrap document"><p class="eyebrow">3강 · 강의 교재</p><h1>모든 단어에 번호를 붙여 보자</h1><p>예상 정독 30~40분 · 손계산과 코드 추적 포함</p><details><summary>이 강의 목차</summary><nav><a href="#section-0">① 상황 발생 · 배운 단어인데 처음 본대요</a><a href="#section-1">② 사고 과정 · 명사만 남기는 실험과 다시 쓰는 실험</a><a href="#section-2">③ 원리 학습 · 병합 순서가 사전의 일부다</a><a href="#section-3">④ 직접 실험 · 손으로 분할하고 손실을 찾기</a><a href="#section-4">⑤ 실제 구현 · 짧은 병합기를 만들어 추적하기</a><a href="#section-5">⑥ 의사결정 · 분석과 생성을 위한 두 가지 보기</a><a href="#section-6">⑦ 개발 현황 · 글을 모델의 입력 칸에 넣다</a><a href="#section-7">정독 노트 · 병합 규칙을 한 단계씩 감사하기</a><a href="#quiz">연습문제 · 손실과 사전 크기 설명하기</a></nav></details>
-<h2 id="section-0">① 상황 발생 · 배운 단어인데 처음 본대요</h2>
-<p>삼 강이에요. 김지능의 노트북에는 어제 저장한 문자 열 통이 들어 있어요. 프로그램이 ‘무료’와 ‘쿠폰’을 읽을 수 있으니, 이제 단어마다 번호 하나를 붙이면 끝일까요? 김지능은 ‘무료 쿠폰’을 공백으로 나눠 무료에는 일 번, 쿠폰에는 이 번을 줬어요. 잘 돌아가던 프로그램이 다음 입력에서 멈춥니다. 고객이 ‘무료쿠폰’을 붙여 썼거든요.</p>
-<p>다른 고객은 ‘쿠폰을’이라고 적었어요. 머릿속에서는 두 표현 모두 이미 아는 말인데 컴퓨터 사전에는 키가 없어요. 모르는 단어를 한 번호로 모으면 프로그램은 돌아갑니다. 하지만 ‘무료배송’과 ‘유료배송’이 같은 미등록 기호로 바뀌면 그 차이를 되살리기는 어려워요. 이번 시간에는 원문을 다시 만들 수 있는지, 한 문자를 몇 조각으로 표현하는지, 처음 본 표현에서 무엇을 잃는지 세 질문으로 토크나이저를 비교합니다.</p>
-<h2 id="section-1">② 사고 과정 · 명사만 남기는 실험과 다시 쓰는 실험</h2>
-<p>김지능의 동료는 대시보드에 이번 주 문의 키워드를 올리고 싶대요. ‘쿠폰을 신청했어요’에서 조사와 어미까지 크게 표시할 필요가 있을까요? 키워드 목록에서는 쿠폰과 신청 정도가 유용하겠지요. 그런데 김지능의 다음 토큰 예측기는 ‘신청했어요’ 다음 표현을 맞혀야 해요. 과거 시제와 말끝을 다 버리면 서로 다른 문장이 같은 입력이 됩니다. 두 사람은 같은 데이터를 받아도 서로 다른 처리를 골라야 해요.</p>
-<p>단어 사전은 한 단어를 한 번에 읽는 이점이 있지만 새로운 결합에 약해요. 글자 사전이라면 ‘무료쿠폰’을 네 음절로 쪼개 다시 조합할 수 있어요. 그 대신 자주 등장하는 긴 표현도 매번 긴 시퀀스가 됩니다. 같은 길이의 문맥 창을 가진 모델에서 한 문장이 차지하는 칸 수가 늘어나는 셈이에요. 그래서 김지능은 ‘자주 같이 나오는 글자는 한 칸에 합치고, 낯선 표현은 작은 조각으로 남기자’고 했죠.</p>
-<p>이것이 서브워드라는 생각입니다. 여기서 조각은 언어학자가 인정하는 형태소일 필요가 없어요. 학습 자료에 자주 붙어 나오는 문자열이면 합칠 후보가 될 수 있어요. 한글 자료를 얼마나 넣었는지, 띄어쓰기를 어떻게 나타냈는지에 따라 결과도 달라집니다. 단어 목록만 적어 둬서는 재현이 안 돼요. 분할 전 처리 규칙과 병합 순서도 함께 남겨야 합니다.</p>
-<h2 id="section-2">③ 원리 학습 · 병합 순서가 사전의 일부다</h2>
-<p>비피이는 바이트 페어 인코딩의 약자예요. 오늘 손계산에서는 보이는 한글 음절을 시작 기호로 삼아요. 실제 바이트 수준 토크나이저는 더 작은 바이트 기호에서 시작할 수 있어요. 구분해 두면 예제에서 못 본 새 글자가 왜 어떤 방식에서는 미등록이고 어떤 방식에서는 여러 바이트로 표현되는지 설명할 수 있습니다.</p>
-<p>칠판에 세 줄을 적으세요. ‘무료’가 세 번, ‘무료쿠폰’이 두 번, ‘쿠폰’이 한 번입니다. 각 표현은 붙어 있지만 처음에는 한 음절씩 나눠요. 무료의 무와 료는 첫 줄에서 세 번, 둘째 줄에서 두 번 이웃이니까 모두 다섯 번입니다. 쿠와 폰은 둘째 줄에서 두 번, 셋째 줄에서 한 번, 모두 세 번이에요. 료와 쿠는 두 번입니다. 서로 다른 표현의 끝과 시작은 붙이지 않기로 해요. 우리의 학습 단위가 벌써 정해졌죠.</p>
-<p>가장 많은 무와 료를 하나의 기호 ‘무료’로 합칩니다. 새 표에서 ‘무료’와 쿠는 두 번 이웃이고, 쿠와 폰은 아직 세 번 이웃이니 두 번째 병합은 쿠폰입니다. 어휘에는 원래 음절과 새 조각을 모두 두세요. 두 번 병합했다고 옛 기호 두 개를 지워 버리면 처음 본 단어를 잘게 표현하는 길이 사라지거든요. 세 번째 병합까지 허용하면 무료와 쿠폰이 붙는 두 사례를 한 기호로 만들 수 있습니다.</p>
-<p>학습과 사용의 차이도 짚어 봐요. 학습할 때는 말뭉치 전체에서 짝의 빈도를 세어 병합 순서를 정해요. 사용할 때는 새 문자 한 통에서 다시 가장 자주 나온 짝을 뽑지 않아요. 이미 저장한 병합 우선순위를 적용해요. 그래야 같은 문자열이 같은 아이디 열로 변하고, 학습한 모델이 그 번호를 다시 알아볼 수 있습니다. 두 조각의 빈도가 같으면 무엇을 먼저 택할지도 미리 약속해야 재현할 수 있어요.</p>
-<h2 id="section-3">④ 직접 실험 · 손으로 분할하고 손실을 찾기</h2>
-<p>먼저 오 분 동안 앞의 세 줄을 실제 종이 위에서 지우고 붙여 보세요. 시작 기호의 총개수는 얼마일까요? 두 음절짜리가 세 건, 네 음절짜리가 두 건, 두 음절짜리가 한 건이어서 열여섯 개예요. 첫 병합이 다섯 번 일어나면 열한 개, 두 번째 병합이 세 번 일어나면 여덟 개가 됩니다. 한 번 병합할 때 그 위치의 길이가 하나 줄어든다는 사실로 계산을 검산하세요.</p>
-<p>다음 사 분은 적용 문제예요. 기본 어휘에 유와 료도 있다고 가정하고 ‘유료쿠폰’을 읽어 봐요. 학습한 두 규칙을 적용하면 유, 료, 쿠폰 세 조각입니다. ‘유료’도 뜻이 분명한 단어이지만 학습한 첫 번째 짝은 무와 료였지 유와 료가 아니에요. ‘무료무료’라면 무료, 무료로 두 조각이 됩니다. 같은 규칙이 한 입력에서 여러 번 적용될 수 있다는 것을 표시해 보세요.</p>
-<p>세 번째는 손실을 찾는 실험입니다. ‘무료 신청 가능’과 ‘무료 신청 불가’가 있어요. 세 단어의 빈도를 세면 마지막 단어 덕분에 구별할 수 있어요. 그런데 작은 불용어 사전에 ‘불가’를 실수로 넣어 버리면 어떤 차이를 잃을까요? 단순히 희귀한 단어 하나가 없어지는 데 그치지 않아요. 고객에게 신청할 수 있다고 잘못 안내할 위험이 생깁니다. 정제 규칙을 고르는 기준은 기호를 많이 지웠느냐보다 목표에 필요한 정보를 남겼느냐예요.</p>
-<p>마지막으로 문자 열 통을 한 줄씩 읽고, 공백으로 자른 단어 빈도표를 손으로 만드세요. ‘무료 회의’까지 세면 무료는 네 번이에요. 같은 단어가 자주 등장한다고 언제나 스팸인지는 라벨을 따로 살펴야 해요. 워드클라우드에서 무료가 크게 보인다는 말과 무료가 스팸 판별에 결정적이라는 말이 왜 다른지 두 문장으로 구분해 보세요.</p>
-<h2 id="section-4">⑤ 실제 구현 · 짧은 병합기를 만들어 추적하기</h2>
-<p>첫 코드는 방금 손으로 한 두 번의 병합을 그대로 수행합니다. 핵심은 등장 횟수의 가중치예요. 서로 다른 단어의 종류만 세면 세 번 들어온 무료가 한 번으로 취급됩니다. 중복되는 짝이 한 단어에 있을 때도 왼쪽부터 겹치지 않게 합쳐야 해요. 세 음절이 전부 같을 때 두 곳이 이웃한다고 해서 세 음절을 두 쌍으로 동시에 나눌 수는 없으니까요.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
-<span class="n">corpus</span> <span class="o">=</span> <span class="p">[(</span><span class="nb">list</span><span class="p">(</span><span class="s2">"무료"</span><span class="p">),</span><span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="s2">"무료쿠폰"</span><span class="p">),</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="s2">"쿠폰"</span><span class="p">),</span><span class="mi">1</span><span class="p">)]</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">merge</span><span class="p">(</span><span class="n">seq</span><span class="p">,</span> <span class="n">pair</span><span class="p">):</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">seq</span><span class="p">):</span>
-        <span class="k">if</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">seq</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span><span class="o">+</span><span class="mi">2</span><span class="p">])</span> <span class="o">==</span> <span class="n">pair</span><span class="p">:</span>
-            <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">pair</span><span class="p">))</span>
-            <span class="n">i</span> <span class="o">+=</span> <span class="mi">2</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">seq</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-            <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
-    <span class="k">return</span> <span class="n">result</span>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3강 강의 교재 · 모든 단어에 번호를 붙여 보자</title><link rel="stylesheet" href="reader.css"></head><body><header><div class="wrap"><span>김지능의 LLM 개발기</span><a href="./?lesson=3">플레이어 ↗</a></div></header><main class="wrap document"><p class="eyebrow">3강 · 강의 교재</p><h1>모든 단어에 번호를 붙여 보자</h1><p>예상 정독 30~40분 · 손계산과 코드 추적 포함</p><details><summary>이 강의 목차</summary><nav><a href="#section-0">① 상황 발생 — 단어 사전이 신조어와 오타 앞에서 무너지다</a><a href="#section-1">② 사고 과정 — 글자와 단어 사이의 황금 비율, &#x27;서브워드&#x27;</a><a href="#section-2">③ 원리 학습 — BPE 알고리즘부터 텍스트 정제·형태소 분석까지</a><a href="#section-3">④ 직접 실험 — BPE 병합 손계산 &amp; 스팸 문자 Okt vs BPE 비교</a><a href="#section-4">⑤ 실제 구현 — 수업 텍스트 마이닝 코드 &amp; 실제 LLM 토크나이저</a><a href="#section-5">⑥ 의사결정 — 김지능의 3강 설계서 &amp; 흔한 오해 3가지 격파</a><a href="#quiz">⑦ 개발 현황 &amp; 3강 기말 체크포인트 + 실전 연습문제</a></nav></details>
+<blockquote>
+<p><strong>LLM 핵심 개념:</strong> 토큰(Token) · 토크나이저(Tokenizer) · 어휘 사전(Vocabulary) · OOV 문제 · 서브워드(Subword) · BPE(Byte Pair Encoding) · 토큰 ID · 특수 토큰(<code>&lt;BOS&gt;</code>, <code>&lt;EOS&gt;</code>, <code>&lt;PAD&gt;</code>, <code>&lt;UNK&gt;</code>)<br/>
+<strong>함께 녹인 대학 수업:</strong><br/>
+- 「인공지능의 활용」 15주 &amp; 「데이터분석개론」 12주: 텍스트 정제(<code>re.sub</code>), 영문 토큰화·불용어·표제어 추출(<code>NLTK</code>), 한글 명사 추출(<code>Okt.nouns</code>), 단어 빈도(<code>Counter</code>) 및 <code>WordCloud</code><br/>
+- 핵심 비교 실험: 스팸 문자 10건으로 <strong><code>Okt.nouns</code> 형태소 분석 vs LLM 서브워드(BPE)</strong> 차이 직접 비교<br/>
+<strong>이번 강의를 다 읽고 나면 스스로 답할 수 있어야 하는 질문 5가지:</strong><br/>
+1. 글자 하나씩 번호를 붙이는 방식과 단어 하나씩 번호를 붙이는 방식은 각각 어떤 치명적인 약점이 있을까?<br/>
+2. 사전에 없는 단어, 즉 <strong>OOV(Out-Of-Vocabulary)</strong> 문제를 해결하기 위해 현대 LLM은 왜 <strong>서브워드(Subword)</strong> 단위를 발명했을까?<br/>
+3. <strong>BPE(Byte Pair Encoding)</strong> 알고리즘은 어떤 순서로 글자 쌍을 합쳐 나만의 단어 사전을 만들까?<br/>
+4. 대학 수업에서 쓰는 <strong><code>Okt.nouns</code> 명사 추출</strong>과 LLM의 <strong>BPE 토크나이저</strong>는 같은 문장을 어떻게 다르게 자르고, 각각 언제 쓸까?<br/>
+5. 특수 토큰 <code>&lt;BOS&gt;</code>, <code>&lt;EOS&gt;</code>, <code>&lt;PAD&gt;</code>, <code>&lt;UNK&gt;</code>는 모델이 문장을 읽고 쓸 때 각각 어떤 역할을 할까?</p>
+</blockquote>
+<hr/>
+<h2 id="section-0">① 상황 발생 — 단어 사전이 신조어와 오타 앞에서 무너지다</h2>
+<p>2강에서 김지능은 컴퓨터가 글자를 직접 못 읽으니 숫자로 바꿔야 한다는 걸 배웠습니다. 그래서 처음에는 유니코드 번호를 그대로 써 봤습니다.</p>
+<p>그런데 곧 심각한 문제를 만났습니다. <code>'안녕하세요'</code>를 한 글자씩 쪼개면 숫자 5개, 책 한 권을 한 글자씩 쪼개면 숫자가 수십만 개나 됩니다! 글자 한 개만 보고는 이게 <code>'사과'</code>인지 <code>'사거리'</code>인지 알 수도 없고, 문장이 너무 길어져서 계산이 터져 버립니다.</p>
+<p>그래서 김지능은 훨씬 똑똑해 보이는 아이디어를 냅니다.</p>
+<blockquote>
+<p><em>"에이, 한 글자씩 자르지 말고 </em><em>단어마다 번호</em><em>를 붙이자! <code>'사과'</code>는 1번, <code>'바나나'</code>는 2번, <code>'먹었다'</code>는 3번! 그러면 문장도 짧아지고 깔끔하잖아!"</em></p>
+</blockquote>
+<p>기분 좋게 단어 사전을 만들어 프로그램을 돌렸는데, 현실 세계의 문장을 넣자마자 온갖 에러가 터지기 시작합니다!</p>
+<div class="highlight"><pre><span></span><code><span class="n">vocab</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"안녕"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"하세요"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"먹다"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"스팸"</span><span class="p">:</span> <span class="mi">4</span><span class="p">}</span>
 
-<span class="n">rules</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
-    <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">()</span>
-    <span class="k">for</span> <span class="n">seq</span><span class="p">,</span> <span class="n">freq</span> <span class="ow">in</span> <span class="n">corpus</span><span class="p">:</span>
-        <span class="k">for</span> <span class="n">pair</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">seq</span><span class="p">,</span> <span class="n">seq</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
-            <span class="n">counts</span><span class="p">[</span><span class="n">pair</span><span class="p">]</span> <span class="o">+=</span> <span class="n">freq</span>
-    <span class="n">pair</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="n">counts</span><span class="p">[</span><span class="n">p</span><span class="p">],</span> <span class="n">p</span><span class="p">))</span>
-    <span class="n">rules</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pair</span><span class="p">)</span>
-    <span class="n">corpus</span> <span class="o">=</span> <span class="p">[(</span><span class="n">merge</span><span class="p">(</span><span class="n">seq</span><span class="p">,</span> <span class="n">pair</span><span class="p">),</span> <span class="n">freq</span><span class="p">)</span> <span class="k">for</span> <span class="n">seq</span><span class="p">,</span> <span class="n">freq</span> <span class="ow">in</span> <span class="n">corpus</span><span class="p">]</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">pair</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="o">*</span><span class="n">f</span> <span class="k">for</span> <span class="n">s</span><span class="p">,</span><span class="n">f</span> <span class="ow">in</span> <span class="n">corpus</span><span class="p">))</span>
-<span class="n">seq</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="s2">"유료쿠폰"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">pair</span> <span class="ow">in</span> <span class="n">rules</span><span class="p">:</span>
-    <span class="n">seq</span> <span class="o">=</span> <span class="n">merge</span><span class="p">(</span><span class="n">seq</span><span class="p">,</span> <span class="n">pair</span><span class="p">)</span>
-<span class="k">assert</span> <span class="n">seq</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"유"</span><span class="p">,</span><span class="s2">"료"</span><span class="p">,</span><span class="s2">"쿠폰"</span><span class="p">]</span>
+<span class="c1"># 현실 문장 1 (어미 활용): "먹었다", "먹었음", "먹고", "먹으니까" -&gt; 전부 사전에 없음!</span>
+<span class="c1"># 현실 문장 2 (오타·신조어): "안뇽하세여", "개꿀잼", "ChatGPT" -&gt; 전부 &lt;UNK&gt;(모르는 단어)!</span>
 </code></pre></div>
-<p>다음 코드는 키워드 분석용으로 길이 다른 두 경로를 비교해요. 영어에서는 구두점을 공백으로 바꿔 단어끼리 달라붙지 않게 하고 소문자로 맞춥니다. 문장을 단어로 나누고 불용어를 거른 다음, 단어의 기본형을 찾아요. 고양이 여러 마리를 뜻하는 캐츠는 명사 기본형 캣으로 모을 수 있어요. 달린다는 러닝을 동사 런으로 모으려면 품사를 동사로 알려 줘야 합니다. 기본 명사 설정에 모든 단어를 그대로 넣어서는 같은 결과를 기대하기 어렵죠.</p>
+<p>한국어에서는 <code>'먹다'</code> 하나만 해도 <code>'먹었다'</code>, <code>'먹었니'</code>, <code>'먹고'</code>, <code>'먹을래'</code>처럼 꼬리가 수십 가지로 변합니다. 게다가 인터넷에는 매일 새로운 신조어와 오타(<code>안뇽하세여</code>, <code>럭키비키</code>), 영문 복합어(<code>unhappiness</code>)가 쏟아지죠.</p>
+<p>사전에 등록되지 않은 모르는 단어를 전문 용어로 <strong>OOV(Out-Of-Vocabulary)</strong>라고 부릅니다. 단어 단위 사전은 조금만 못 보던 모양이 나와도 전부 <code>&lt;UNK&gt;</code>(모르는 단어)로 뭉개 버리는 치명적인 한계에 부딪혔습니다!</p>
+<hr/>
+<h2 id="section-1">② 사고 과정 — 글자와 단어 사이의 황금 비율, '서브워드'</h2>
+<p>김지능은 두 극단을 책상 위에 나란히 놓고 비교했습니다.</p>
+<ol>
+<li><strong>글자(Character) 단위:</strong>
+   - <strong>장점:</strong> 한글 자모나 알파벳만 있으면 세상의 어떤 오타나 신조어도 다 표현 가능! OOV가 아예 없습니다.
+   - <strong>단점:</strong> 문장이 너무 길어지고, <code>'사'</code>와 <code>'과'</code>가 합쳐져 <code>'사과'</code>라는 뜻을 이루기까지 모델이 너무 힘들게 배워야 합니다.</li>
+<li><strong>단어(Word) 단위:</strong>
+   - <strong>장점:</strong> <code>'사과'</code> 자체가 하나의 번호니까 의미가 깔끔하고 문장 길이도 짧습니다.
+   - <strong>단점:</strong> 사전 크기가 수백만 개로 폭발하고, 조금만 변형되거나 오타가 나도 OOV(<code>&lt;UNK&gt;</code>)로 망가집니다.</li>
+</ol>
+<p>그 순간 김지능의 머리에 전구가 반짝 켜집니다!</p>
+<blockquote>
+<p><em>"잠깐! 글자와 단어의 </em><em>딱 중간</em><em>을 쓰면 어떨까? 자주 나오는 말(<code>사랑</code>, <code>하세요</code>)은 통째로 한 조각에 넣고, 처음 보는 어려운 말(<code>unbelievable</code>이나 <code>안뇽하세여</code>)은 </em><em><code>un</code> + <code>believ</code> + <code>able</code></em><em>처럼 익숙한 작은 조각으로 쪼개서 읽는 거야!"</em></p>
+</blockquote>
+<p>이것이 바로 현대 모든 LLM(GPT, Claude, Gemini, Qwen, Llama)이 사용하는 <strong>서브워드(Subword) 토큰화</strong>의 핵심 철학입니다!</p>
+<hr/>
+<h2 id="section-2">③ 원리 학습 — BPE 알고리즘부터 텍스트 정제·형태소 분석까지</h2>
+<h3>3-1. 토큰(Token)과 어휘 사전(Vocabulary), 그리고 특수 토큰</h3>
+<p>먼저 용어부터 정확히 못 박고 갑시다.
+- <strong>토큰(Token):</strong> LLM이 텍스트를 쪼개서 다루는 <strong>기본 조각 1개</strong>입니다. 띄어쓰기 단어일 수도 있고, 단어의 앞부분이나 조사 조각일 수도 있습니다.
+- <strong>토크나이저(Tokenizer):</strong> 긴 문자열을 토큰 조각으로 자르고, 각 조각을 고유한 숫자(<strong>토큰 ID</strong>)로 바꿔 주는 번역기입니다. (거꾸로 숫자를 다시 글자로 붙이는 <code>decode</code>도 담당합니다.)
+- <strong>어휘 사전(Vocabulary):</strong> 토크나이저가 외우고 있는 <strong>전체 토큰 목록과 번호표 짝</strong>입니다. 보통 최신 LLM은 약 <code>32,000</code>개에서 <code>152,000</code>개 정도의 토큰을 사전에 담고 있습니다.</p>
+<p>또한 토크나이저에는 일반 단어 말고도 모델과 대화하기 위한 <strong>4가지 특수 토큰(Special Tokens)</strong>이 반드시 들어갑니다.
+1. <strong><code>&lt;BOS&gt;</code> (Beginning of Sequence):</strong> "여기서부터 새 문장이 시작됩니다!" 신호
+2. <strong><code>&lt;EOS&gt;</code> (End of Sequence):</strong> "답변이 끝났으니 그만 생성하세요!" 신호
+3. <strong><code>&lt;PAD&gt;</code> (Padding):</strong> 길이가 다른 문장 여러 개를 한 번에 묶어(배치) 계산할 때 빈자리를 채우는 공백 토큰
+4. <strong><code>&lt;UNK&gt;</code> (Unknown):</strong> 그래도 사전에 없는 문자가 나왔을 때 쓰는 대체 토큰</p>
+<hr/>
+<h3>3-2. BPE(Byte Pair Encoding) 병합 알고리즘 원리</h3>
+<p>그럼 컴퓨터는 대체 어떤 기준으로 단어를 적당한 서브워드 조각으로 자를까요? 사람이 일일이 <code>"un"은 접두사니까 자르자</code>라고 규칙을 적을까요? 아닙니다! <strong>데이터에서 제일 자주 나란히 붙어 다니는 글자 짝을 자동으로 합치는 알고리즘</strong>, 바로 <strong>BPE(Byte Pair Encoding)</strong>를 씁니다!</p>
+<p>원리는 놀라울 만큼 단순합니다. 딱 <strong>3단계 무한 반복</strong>입니다.
+1. <strong>초기화:</strong> 모든 단어를 가장 작은 조각(글자 또는 바이트)으로 싹 다 쪼개 놓습니다.
+2. <strong>빈도 세기:</strong> 지금 목록에서 <strong>나란히 붙어 있는 두 조각의 쌍(Pair)</strong> 중, <strong>가장 많이 등장한 1등 짝</strong>을 찾습니다.
+3. <strong>병합(Merge):</strong> 그 1등 짝을 <strong>하나의 새 토큰으로 합쳐서 어휘 사전에 등록</strong>합니다!</p>
+<p>이 과정을 우리가 원하는 사전 크기(예: 5만 개)가 될 때까지 반복하면, <code>'ing'</code>, <code>'tion'</code>, <code>'니다'</code>, <code>'에서'</code>처럼 정말 자주 쓰이는 조각은 알아서 하나의 덩어리로 합쳐지고, 드물게 나오는 신조어는 기본 글자 조각들의 조합으로 남게 됩니다!</p>
+<hr/>
+<h3>3-3. 대학 수업의 텍스트 정제 &amp; 토큰화 도구 <em>(인공지능의 활용 15주 &amp; 데이터분석개론 12주)</em></h3>
+<p>잠깐! LLM은 BPE를 쓰지만, 우리 대학 수업에서 배우는 <strong>전통 텍스트 마이닝·키워드 분석·스팸 분류</strong>에서는 조금 다른 방식의 텍스트 정제와 토큰화를 씁니다. 기말고사에도 단골로 나오는 핵심 흐름 4단계를 꼭 정리해 둡시다!</p>
+<h4>① 정규표현식(<code>re.sub</code>)으로 노이즈 청소하기</h4>
+<p>웹이나 SNS에서 긁어온 글에는 <code>ㅋㅋㅋ</code>, 특수문자(<code>!@#</code>), HTML 태그, 불필요한 공백이 잔뜩 섞여 있습니다.
+- 파이썬 <code>re.sub(r'[^가-힣a-zA-Z\s]', '', text)</code>처럼 정규표현식을 써서 <strong>한글·영문·공백만 남기고 특수문자나 숫자를 깨끗이 지워 줍니다.</strong></p>
+<h4>② 영문 텍스트 전처리 (<code>NLTK</code>)</h4>
+<p>영어 문장을 분석할 때는 <code>nltk</code> 라이브러리를 씁니다.
+1. <strong>단어 토큰화 (<code>word_tokenize</code>):</strong> 문장을 단어와 문장부호 단위로 자릅니다.
+2. <strong>불용어 제거 (<code>stopwords</code>):</strong> <code>'the'</code>, <code>'is'</code>, <code>'a'</code>, <code>'in'</code>처럼 어디에나 너무 자주 나와서 핵심 주제 파악에 방해가 되는 단어를 제거합니다.
+3. <strong>표제어 추출 (<code>WordNetLemmatizer</code>) vs 어간 추출 (<code>PorterStemmer</code>):</strong>
+   - <code>running</code>, <code>ran</code>, <code>runs</code>를 전부 기본형 <code>'run'</code>으로 통일해 주는 작업입니다.
+   - <strong>차이점:</strong> 어간 추출(<code>Stemmer</code>)은 규칙대로 기계적으로 뒷부분을 싹둑 잘라내어 가끔 사전에 없는 이상한 글자(<code>studi</code> 등)가 되기도 하지만, <strong>표제어 추출(<code>Lemmatizer</code>)은 사전을 참고해서 정확한 기본 원형 단어(<code>studies</code> → <code>study</code>)로 바꿔 줍니다.</strong></p>
+<h4>③ 한글 형태소 분석 (<code>KoNLPy</code>의 <code>Okt.nouns</code>)</h4>
+<p>한국어는 띄어쓰기만 믿으면 안 됩니다! <code>'사과를'</code>, <code>'사과는'</code>, <code>'사과가'</code>를 띄어쓰기 기준으로 자르면 전부 다른 단어로 취급되거든요.
+- 그래서 한국어에서는 문법적 의미를 가진 최소 단위인 <strong>형태소</strong>로 쪼개 주는 형태소 분석기(<code>Okt</code>, <code>Komoran</code> 등)를 씁니다.
+- 특히 핵심 키워드나 워드클라우드를 뽑을 때는 <strong><code>okt.nouns(text)</code></strong>를 써서 조사·어미를 다 떼어내고 <strong>'명사'만 쏙 추출</strong>하는 방식을 가장 많이 씁니다!</p>
+<h4>④ 빈도 집계 (<code>Counter</code>)와 <code>WordCloud</code> 시각화</h4>
+<p>추출한 단어 리스트를 <code>collections.Counter(words)</code>에 넣으면 각 단어가 몇 번 나왔는지 딕셔너리 형태로 싹 세어 줍니다. <code>.most_common(10)</code>으로 상위 10개 키워드를 뽑고, 이를 <strong>WordCloud</strong>로 그리면 <strong>많이 나온 단어일수록 글씨 크기가 크고 굵게</strong> 한눈에 시각화됩니다!</p>
+<hr/>
+<h3>3-4. 한눈 비교: <code>Okt.nouns</code> 형태소 분석 vs LLM의 BPE 토크나이저</h3>
+<p>둘 다 문장을 쪼개는 도구인데 대체 왜 다르게 작동할까요?</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>비교 항목</th>
+<th><code>Okt.nouns</code> (전통 텍스트 분석)</th>
+<th>BPE 서브워드 (현대 LLM)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>목적</strong></td>
+<td>키워드 빈도 파악, 워드클라우드, 주제 분석</td>
+<td><strong>원본 문장을 1도 손실 없이 복원 &amp; 다음 토큰 예측</strong></td>
+</tr>
+<tr>
+<td><strong>버리는 것</strong></td>
+<td>조사(<code>은/는/이/가</code>), 어미, 구두점, 감탄사 <strong>전부 버림</strong></td>
+<td><strong>아무것도 버리지 않음!</strong> (공백·줄바꿈·문장부호까지 보존)</td>
+</tr>
+<tr>
+<td><strong>예시: <code>"오늘 공짜 쿠폰을!!!"</code></strong></td>
+<td><code>['오늘', '공짜', '쿠폰']</code> (명사만!)</td>
+<td><code>['오늘', ' 공짜', ' 쿠폰', '을', '!!!']</code> (전부 숫자화)</td>
+</tr>
+<tr>
+<td><strong>신조어·오타 처리</strong></td>
+<td>사전에 없는 신조어는 잘못 쪼개거나 놓칠 수 있음</td>
+<td>기본 글자/바이트 조각이 있어 <strong>100% 표현 가능 (OOV 없음)</strong></td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2 id="section-3">④ 직접 실험 — BPE 병합 손계산 &amp; 스팸 문자 <code>Okt</code> vs <code>BPE</code> 비교</h2>
+<h3>실험 A. 종이 위에서 직접 해 보는 BPE 병합 3스텝 손계산</h3>
+<p>아주 작은 영어 말뭉치에 단어 4개(<code>low</code> 5번, <code>lower</code> 2번, <code>newest</code> 6번, <code>widest</code> 3번)가 들어있다고 합시다. 단어 끝을 뜻하는 기호 <code>&lt;/w&gt;</code>를 붙여 글자 단위로 전부 쪼개 놓습니다.</p>
+<div class="highlight"><pre><span></span><code>초기 상태 (글자 단위 분리):
+- l o w &lt;/w&gt;       (5번)
+- l o w e r &lt;/w&gt;   (2번)
+- n e w e s t &lt;/w&gt; (6번)
+- w i d e s t &lt;/w&gt; (3번)
+</code></pre></div>
+<p>이제 가장 많이 붙어 다니는 2글자 짝을 찾아 3번만 합쳐 봅시다!</p>
+<ol>
+<li><strong>1스텝:</strong> 인접 짝 빈도 세기
+   - <code>e s</code>는 <code>newest</code>(6) + <code>widest</code>(3) = <strong>9번</strong>!
+   - <code>s t</code>도 <code>newest</code>(6) + <code>widest</code>(3) = <strong>9번</strong>!
+   - <code>l o</code>는 <code>low</code>(5) + <code>lower</code>(2) = <strong>7번</strong>.
+   - 1등인 <strong><code>e</code> + <code>s</code> → <code>es</code></strong> 로 합쳐서 사전에 등록!</li>
+<li><strong>2스텝:</strong> 이제 <code>es</code>를 한 덩어리로 보고 다시 세기
+   - <code>es</code> + <code>t</code>가 <code>newest</code>(6) + <code>widest</code>(3) = <strong>9번</strong>!
+   - 1등인 <strong><code>es</code> + <code>t</code> → <code>est</code></strong> 로 합쳐서 등록! (이제 <code>est</code>가 하나의 서브워드 조각이 되었습니다!)</li>
+<li><strong>3스텝:</strong> 다시 세면 <code>est</code> + <code>&lt;/w&gt;</code>가 9번, 그다음 <strong><code>l</code> + <code>o</code> → <code>lo</code></strong>(7번), <strong><code>lo</code> + <code>w</code> → <code>low</code></strong>(7번)가 합쳐집니다!</li>
+</ol>
+<p>어때요? 우리가 영어 문법책을 한 줄도 안 가르쳤는데, 데이터 빈도만으로 영어의 핵심 조각인 <strong><code>est</code></strong>(최상급 어미)와 <strong><code>low</code></strong>(어근)를 스스로 발명해 냈습니다!</p>
+<hr/>
+<h3>실험 B. 스팸 문자 10건으로 보는 <code>Okt.nouns</code> vs <code>BPE</code> &amp; <code>Counter</code></h3>
+<p>우리 관통 실습 데이터인 <strong>스팸/정상 문자 10건</strong> 중 두 문장을 꺼내 비교해 봅시다.
+- 문자 1(스팸): <code>"무료 당첨!! 지금 바로 클릭하세용~"</code>
+- 문자 2(정상): <code>"오늘 점심 12시에 김치찌개 어때?"</code></p>
+<ol>
+<li><strong><code>Okt.nouns</code> + <code>Counter</code>로 분석할 때 (키워드 추출):</strong>
+   - 먼저 정규표현식 <code>re.sub</code>로 <code>!!</code>, <code>~</code>, <code>12</code>, <code>?</code>를 지우고 명사만 뽑습니다.
+   - 문자 1 → <code>['무료', '당첨', '지금', '바로', '클릭']</code> (<code>'하세용'</code> 같은 어미/오타는 버려짐)
+   - 10건을 다 모아 <code>Counter</code>로 세면 <strong><code>무료(4), 당첨(3), 할인(3), 점심(2)...</code></strong> 처럼 스팸 핵심 키워드가 한눈에 쏙 뽑힙니다!</li>
+<li><strong>LLM BPE 토크나이저로 자를 때 (문장 생성용):</strong>
+   - 느낌표 <code>!!</code>도 스팸의 중요한 힌트이고, <code>'하세용'</code> 같은 말투도 그대로 살려야 합니다.
+   - BPE 결과 → <code>['무료', ' 당첨', '!!', ' 지금', ' 바로', ' 클릭', '하', '세', '용', '~']</code>
+   - 오타 <code>'하세용'</code>도 오류가 나지 않고 <code>'하' + '세' + '용'</code> 3조각으로 깔끔하게 분해해 숫자로 바꿉니다!</li>
+</ol>
+<hr/>
+<h2 id="section-4">⑤ 실제 구현 — 수업 텍스트 마이닝 코드 &amp; 실제 LLM 토크나이저</h2>
+<p>수업에서 쓰는 <code>re</code> + <code>NLTK</code> + <code>Okt</code> + <code>Counter</code> + <code>WordCloud</code> 코드와 실제 LLM 토크나이저의 차이를 코드로 확인해 봅시다.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">nltk</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">nltk.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">stopwords</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">nltk.stem</span><span class="w"> </span><span class="kn">import</span> <span class="n">WordNetLemmatizer</span>
-<span class="c1"># 첫 실행 때 필요한 자료: nltk.download("stopwords"), nltk.download("wordnet")</span>
-<span class="n">clean</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[^a-z\s]"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="s2">"The cats are running!"</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
-<span class="n">words</span> <span class="o">=</span> <span class="n">nltk</span><span class="o">.</span><span class="n">word_tokenize</span><span class="p">(</span><span class="n">clean</span><span class="p">,</span> <span class="n">preserve_line</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">keep</span> <span class="o">=</span> <span class="p">[</span><span class="n">w</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span> <span class="k">if</span> <span class="n">w</span> <span class="ow">not</span> <span class="ow">in</span> <span class="nb">set</span><span class="p">(</span><span class="n">stopwords</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="s2">"english"</span><span class="p">))]</span>
-<span class="n">lemma</span> <span class="o">=</span> <span class="n">WordNetLemmatizer</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">([</span><span class="n">lemma</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">pos</span><span class="o">=</span><span class="s2">"v"</span> <span class="k">if</span> <span class="n">w</span> <span class="o">==</span> <span class="s2">"running"</span> <span class="k">else</span> <span class="s2">"n"</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">keep</span><span class="p">])</span>
-</code></pre></div>
-<p>한글에서는 오케이티의 명사 추출을 쓸 수 있어요. 설치한 사전과 버전에 따라 복합어의 경계가 달라질 수 있으니 실제 출력 옆에 원문을 붙여 보세요. 명사 추출 뒤 단어를 이어 붙였을 때 조사와 어미가 돌아오나요? 병합기에서는 조각을 다시 붙여 봐요. 원래 공백을 미리 버린 입력이라면 병합기가 공백까지 되살려 주지는 못합니다. 무엇을 입력으로 주었는지부터 비교해야 해요.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">konlpy.tag</span><span class="w"> </span><span class="kn">import</span> <span class="n">Okt</span>  <span class="c1"># Java 런타임과 KoNLPy 필요</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">konlpy.tag</span><span class="w"> </span><span class="kn">import</span> <span class="n">Okt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">wordcloud</span><span class="w"> </span><span class="kn">import</span> <span class="n">WordCloud</span>
+
+<span class="n">texts</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"무료 당첨!! 지금 바로 클릭하세용~"</span><span class="p">,</span>
+    <span class="s2">"긴급 특가 할인 쿠폰 즉시 지급!!!"</span>
+<span class="p">]</span>
+
+<span class="c1"># 1. 텍스트 정제 (특수문자 제거) 및 한글 명사 추출 (인활 15주 / 데분 12주)</span>
 <span class="n">okt</span> <span class="o">=</span> <span class="n">Okt</span><span class="p">()</span>
-<span class="n">sentences</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"쿠폰을 신청했어요"</span><span class="p">,</span> <span class="s2">"무료쿠폰은 끝났어요"</span><span class="p">,</span> <span class="s2">"신청을 취소했어요"</span><span class="p">]</span>
-<span class="n">freq</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">word</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sentences</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">okt</span><span class="o">.</span><span class="n">nouns</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">freq</span><span class="o">.</span><span class="n">most_common</span><span class="p">())</span>
-<span class="c1"># 자신의 컴퓨터에 설치된 한글 글꼴 경로를 사용한다.</span>
-<span class="c1"># WordCloud(font_path=font_path).generate_from_frequencies(freq).to_file("words.png")</span>
+<span class="n">nouns</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">texts</span><span class="p">:</span>
+    <span class="n">clean_t</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[^가-힣\s]"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>  <span class="c1"># 한글과 공백만 남기기</span>
+    <span class="n">nouns</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">okt</span><span class="o">.</span><span class="n">nouns</span><span class="p">(</span><span class="n">clean_t</span><span class="p">))</span>         <span class="c1"># 명사만 추출</span>
+
+<span class="c1"># 2. 빈도 집계 및 상위 키워드 확인</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">nouns</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
+<span class="c1"># 예: [('무료', 1), ('당첨', 1), ('지금', 1), ...]</span>
+
+<span class="c1"># 3. 워드클라우드 생성 (한글 폰트 경로 지정 필수!)</span>
+<span class="c1"># wc = WordCloud(font_path="malgun.ttf", background_color="white").generate_from_frequencies(counts)</span>
 </code></pre></div>
-<p>실습을 확장해 볼까요? 하나는 빈도표의 실제 숫자를 보관하는 것이고, 다른 하나는 그 숫자를 그림으로 표현하는 일이에요. 워드클라우드는 배치가 바뀌어도 빈도표는 같을 수 있어요. 정확히 몇 번 차이 나는지 비교할 때는 막대그래프나 수치 표가 읽기 편합니다. 순위를 계산할 때 동률이면 어떤 순서로 내보낼지도 기록하세요.</p>
-<h2 id="section-5">⑥ 의사결정 · 분석과 생성을 위한 두 가지 보기</h2>
-<p>김지능은 원본 메시지와 라벨을 보존하고, 고객 문의 대시보드에서는 명사와 빈도표를 쓰기로 했어요. 문장을 생성하는 모델에는 공백과 어미를 표현할 수 있는 서브워드를 씁니다. 하나의 파일을 두 번 만들어 서로 다르게 고쳐 두는 대신, 같은 원본에서 변환 규칙을 각각 적용하기로 했어요. 내일 고객이 ‘무료가 아님’을 추가했을 때도 두 경로의 출력을 나란히 비교할 수 있습니다.</p>
-<p>어휘에 번호를 붙이는 마지막 단계가 남았어요. 무료를 칠 번, 쿠폰을 팔 번이라고 정해도 되고 반대로 해도 돼요. 중요한 건 학습 때와 사용할 때의 표가 같아야 한다는 점이에요. 표가 뒤바뀌면 프로그램은 유효한 번호를 받아 정상 실행하더라도 모델은 다른 조각으로 해석합니다. 그래서 토크나이저 사전과 병합 규칙을 모델과 함께 버전으로 묶습니다.</p>
-<h2 id="section-6">⑦ 개발 현황 · 글을 모델의 입력 칸에 넣다</h2>
-<p>오늘 김지능은 문자에서 조각으로, 조각에서 아이디로 가는 길을 열었어요. 가장 중요한 확인은 ‘유료쿠폰’처럼 학습에 통째로 없던 표현을 넣었을 때였죠. 이제 새 표현을 작은 조각으로 구성할 수 있어요. 그런데 번호 칠과 팔이 가깝다고 두 조각의 의미도 가깝다고 말할 근거는 아직 없습니다. 다음 시간에는 김지능이 의미 비교를 위해 번호표 뒤에 좌표를 붙입니다.</p>
-<p>정독 마무리 실습에는 칠 분을 쓰세요. 학습 말뭉치에 ‘유료’ 네 건을 추가하고 첫 세 번의 병합을 종이에 기록합니다. 처음에는 무료 짝의 다섯 번이 여전히 가장 많아요. 다음에는 유료 네 번, 그다음에는 쿠폰 세 번 순서가 됩니다. 그래서 같은 프로그램이라도 학습 자료가 달라지면 새 규칙의 순서와 같은 예문의 길이가 달라져요. 빈도표, 규칙 순서, 새 표현의 결과를 각각 한 줄씩 남기면 재현 기록이 완성됩니다.</p>
-<h2 id="section-7">정독 노트 · 병합 규칙을 한 단계씩 감사하기</h2>
-<h3>길이가 줄었다는 말을 검산하는 법</h3>
-<p>기호 수가 줄었다는 사실만으로 전체 저장 공간이 줄었다고 말할 수 있을까? 학습 문서에 쓰인 기호 열은 짧아지지만, 사전에는 새 기호와 병합 순서를 저장해야 한다. 글 여섯 건짜리 예제에서는 사전 자체의 비용이 중요할 수 있다. 반대로 같은 자료 형식을 아주 많은 새 문서에서 재사용하면 사전 비용을 나누어 부담한다. 모델 입력 길이를 줄이는 일, 파일 압축률을 높이는 일, 의미를 잘 살리는 일은 서로 다른 목표다. 무엇을 개선했는지 주장하려면 적절한 분모가 필요하다.</p>
-<p>손계산 표를 다시 만든다. 시작할 때 ‘무료’ 세 건은 여섯 칸, ‘무료쿠폰’ 두 건은 여덟 칸, ‘쿠폰’ 한 건은 두 칸이다. 첫 병합 후에는 각각 세 칸, 여섯 칸, 두 칸, 합계 열한 칸이다. 둘째 병합 후에는 세 칸, 네 칸, 한 칸, 합계 여덟 칸이 된다. 입력 한 건당 평균은 처음 16/6에서 마지막 8/6으로 바뀐다. 각 건에 시작·끝 기호를 한 개씩 덧붙이는 형식에서는 어떨까? 분자는 각각 28과 20이 된다. 내용 기호를 절반으로 줄였어도 전체 문맥 창에서 쓰는 자리 수는 절반까지 줄지 않았다. 길이를 보고할 때 특수 기호를 포함했는지 적는 이유다.</p>
-<h3>‘유료’ 네 건을 추가하면 생기는 변화</h3>
-<p>기존 학습 표에서 ‘유료’를 네 건 추가한다. 시작 시 인접 쌍의 횟수를 적어 보자. 무-료는 다섯, 유-료는 넷, 쿠-폰은 셋, 료-쿠는 둘이다. 첫 번째 병합은 여전히 무-료다. 그다음에는 새 기호 무료가 쿠 옆에 있는 경우가 둘이고 유-료 네 번은 여전히 남는다. 두 번째 자리를 유-료가 차지한다. 병합을 두 번만 허용한다면 전에 한 덩어리였던 ‘쿠폰’이 이번에는 두 조각으로 남는다. 자료를 더 넣었는데 특정 문장의 토큰 수가 늘어날 수 있다는 반례다.</p>
-<p>같은 글 ‘유료쿠폰’을 두 토크나이저로 읽는다. 이전 규칙 두 개라면 유 / 료 / 쿠폰, 바뀐 규칙 두 개라면 유료 / 쿠 / 폰이다. 두 경우 모두 세 토큰이니 길이만 기록하면 차이가 보이지 않는다. 조각과 순서, 토큰 번호, 원문 복원 여부까지 같이 적어야 어떤 변화를 겪었는지 알 수 있다. 토크나이저만 바꿔 옛 모델에 새 번호를 넣는다면 원래와 같은 문자열도 전혀 다른 임베딩 행을 가져올 수 있다. 모델과 토크나이저를 짝지어 관리해야 하는 이유다.</p>
-<h3>부정 표현을 지우는 정제 실험</h3>
-<p>‘쿠폰을 사용했어요’, ‘쿠폰을 사용하지 않았어요’, ‘쿠폰 사용 기한이 지났어요’ 세 문장을 읽고 두 종류의 답을 준비한다. “문의 주제는 무엇인가?”의 답은 모두 쿠폰 사용에 가깝다. “이미 사용했는가?”의 답은 서로 다르고, 셋째 문장은 기한이 지났다는 사실만으로 사용 이력을 확정하기 어렵다. 같은 입력 정제 결과가 주제 목록에는 적합하면서 상태 판단에는 부족할 수 있다. 정제가 끝난 뒤 하고 싶은 질문을 적어 두고, 그 질문에 서로 다른 답을 주는 두 문장이 같은 입력으로 합쳐지지 않는지 확인한다.</p>
-<p>불용어 목록을 적용하기 전후의 빈도를 나열한다. 어떤 단어가 사라졌는지와 어떤 문장의 해석이 바뀌었는지를 별개로 적는다. 한 번만 나온 단어를 전부 지우면 단어 수는 크게 줄 수도 있다. 그러나 ‘취소’, ‘미성년’, ‘불가’처럼 단 한 번만 있어도 답을 바꾸는 단어를 지울 수 있다. 빈도가 낮아서 버리는 것과 과제의 정답에 무관해서 버리는 것은 다르다. 작은 반례를 먼저 만들어 보는 습관이 정제를 안전하게 만든다.</p>
-<h3>순위표와 그림을 나란히 읽기</h3>
-<p>실제 구현 셀에서 KoNLPy 0.6.0의 Okt로 확인한 결과를 읽어 보자. ‘쿠폰을 신청했어요’에서는 [쿠폰, 신청], ‘무료쿠폰은 끝났어요’에서는 [무료, 쿠폰], ‘신청을 취소했어요’에서는 [신청, 취소]가 나왔다. 세 문장의 명사를 모으면 쿠폰과 신청이 두 번씩, 무료와 취소가 한 번씩이다. 둘째 문장의 ‘끝났어요’는 결과에 남지 않았다. 그래서 ‘쿠폰’이라는 키워드를 검색하는 일에는 이 결과를 쓸 수 있지만 해당 쿠폰이 지금도 유효한지를 묻는다면 원문으로 돌아가야 한다. 같은 환경에서 영문 예시의 lemmatizer 결과는 [cat, run]이었다. running을 처리할 때 동사라는 정보를 넘긴 줄을 찾아보자.</p>
-<p>열 통의 예시 문자 전체에서 공백으로 나눈 단어의 총수는 21이다. 무료와 쿠폰은 각각 네 번, 오늘·회의·당첨은 각각 세 번, 점심·일정은 각각 두 번이다. 합은 4+4+3+3+3+2+2=21이다. 학습 여덟 통에만 맞춘 사전과 전체 열 통의 빈도표를 서로 바꾸어 쓰지 말자. 오늘의 대시보드는 전체 열 통을 설명할 수 있지만 5강에서 시험 문자 둘을 미리 학습하는 순간 채점 조건이 깨진다.</p>
-<p>워드클라우드에서 ‘쿠폰’이 가운데에 크게 놓여 있다. 그 배치만 보고 쿠폰이 무료보다 더 많은지, 쿠폰 앞뒤에 무엇이 자주 오는지, 쿠폰이 정상 문자를 얼마나 잘 구분하는지 판단할 수 있을까? 빈도표를 보면 첫 번째 질문은 동률로 답할 수 있다. 두 번째는 이웃 순서, 세 번째는 집단별 사용 빈도와 정답이 필요하다.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
-<span class="n">texts</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"무료 쿠폰"</span><span class="p">,</span><span class="s2">"오늘 회의"</span><span class="p">,</span><span class="s2">"쿠폰 당첨"</span><span class="p">,</span><span class="s2">"오늘 점심"</span><span class="p">,</span><span class="s2">"무료 당첨"</span><span class="p">,</span>
-         <span class="s2">"회의 일정"</span><span class="p">,</span><span class="s2">"무료 쿠폰 당첨"</span><span class="p">,</span><span class="s2">"점심 일정"</span><span class="p">,</span><span class="s2">"무료 회의"</span><span class="p">,</span><span class="s2">"오늘 쿠폰"</span><span class="p">]</span>
-<span class="n">frequency</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">w</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">texts</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
-<span class="n">pairs</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">((</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">texts</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span><span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">(),</span><span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">1</span><span class="p">:]))</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">frequency</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">item</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="n">item</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="n">item</span><span class="p">[</span><span class="mi">0</span><span class="p">])))</span>
-<span class="k">assert</span> <span class="nb">sum</span><span class="p">(</span><span class="n">frequency</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">==</span> <span class="mi">21</span>
-<span class="k">assert</span> <span class="n">pairs</span><span class="p">[</span><span class="s2">"무료"</span><span class="p">,</span><span class="s2">"쿠폰"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span>
-</code></pre></div>
-<p>앞 셀에서 마지막 두 통의 순서를 통째로 맞바꾸고 다시 실행한다. 단어 빈도와 인접 쌍의 횟수는 변하지 않는다. 다음에는 한 통 안에서만 단어 순서를 바꾼다. 단어 빈도는 그대로지만 인접 쌍은 바뀐다. 마지막에는 ‘무료 쿠폰’을 ‘무료쿠폰’으로 바꿔 본다. 공백 기준 빈도에서는 항목이 새로 생기고 ‘무료’와 ‘쿠폰’이 각각 한 번 줄어든다. 실험마다 바꾼 조건을 하나로 제한해야 관측한 차이를 설명할 수 있다.</p>
-<p>종이를 접어 오른쪽 해설을 가리고 정리한다. 새 표현을 만났을 때 기본 기호로 돌아갈 수 있는가? 이전 글을 그대로 복원할 수 있는가? 한 문장을 읽는 데 필요한 자리 수는 얼마인가? ‘좋은 토크나이저’라는 한 줄 평가를 이 세 답으로 펼쳐 쓰면 모델 입력을 어떻게 만들지 결정할 근거가 생긴다.</p>
-<h2 id="quiz">연습문제 · 손실과 사전 크기 설명하기</h2>
-<p>첫 문제예요. ‘가가가’가 한 번 있을 때 ‘가, 가’라는 인접 쌍은 몇 번 세고, 왼쪽부터 한 번의 병합 작업을 하면 어떤 결과가 나올까요?</p>
-<p>인접 위치는 첫째와 둘째, 둘째와 셋째라서 두 번 셉니다. 실제 병합은 겹치지 않게 하므로 ‘가가’ 한 조각과 ‘가’ 한 조각이 남아요.</p>
-<p>두 번째 문제, 처음 보는 조합과 처음 보는 기본 기호는 왜 다를까요?</p>
-<p>조합만 새로우면 아는 조각을 이어 표현할 수 있어요. 시작 기호 자체가 없으면 작은 예제에서는 미등록 처리가 필요합니다. 모든 바이트를 기본 기호로 가진 방식은 유티에프 팔로 표현 가능한 텍스트를 바이트들로 나타낼 수 있어요.</p>
-<p>세 번째 문제, 오늘 손계산의 처음 두 병합 뒤 전체 기호 수와 사전에 새로 추가한 항목 수를 이야기해 보세요.</p>
-<p>말뭉치 속 기호는 열여섯에서 여덟으로 줄고 사전에는 두 조각이 추가됐어요. 저장할 종류의 개수와 실제 입력의 길이는 서로 다른 측정값입니다.</p>
-<p>마지막 문제, ‘쿠폰을 취소하지 않았어요’에서 명사만 남긴 결과로 취소 여부를 답해도 될까요?</p>
-<p>취소와 쿠폰이라는 주제는 잡을 수 있어도 부정 표현이 빠질 수 있어요. 취소 여부를 묻는 과제라면 원문의 술어와 부정을 보존한 입력으로 다시 판단해야 합니다. 삼 강을 마칩니다.</p><p><a href="./?lesson=3&amp;track=quiz">연습문제 듣기</a> · <a href="script-03.html">낭독 대본 보기</a></p></main></body></html>
+<p><em>(참고: 영문 데이터라면 <code>nltk.word_tokenize(text.lower())</code> → 불용어(<code>stopwords.words('english')</code>) 제거 → <code>WordNetLemmatizer().lemmatize(w)</code> 순서로 처리합니다. 반면 실제 LLM에서는 <code>tokenizer.encode("안녕하세요")</code> 한 줄로 BPE 토큰 ID 리스트를 바로 얻어 신경망에 넣습니다!)</em></p>
+<hr/>
+<h2 id="section-5">⑥ 의사결정 — 김지능의 3강 설계서 &amp; 흔한 오해 3가지 격파</h2>
+<h3>6-1. 김지능의 3강 의사결정 기록 (ADR #03)</h3>
+<ul>
+<li><strong>결정 1 (LLM 토크나이저 단위):</strong> 단어 단위와 글자 단위의 장점만 취한 <strong>BPE 기반 서브워드 토크나이저</strong>를 채택한다.</li>
+<li><strong>결정 2 (전통 분석과 역할 분담):</strong> 스팸 키워드 추출이나 워드클라우드처럼 핵심 명사만 요약할 때는 <code>Okt.nouns</code> + <code>Counter</code>를 쓰고, 문장을 온전히 이해하고 생성해야 하는 LLM 본체에는 BPE를 쓴다.</li>
+<li><strong>남겨진 질문(4강으로 연결):</strong> 자, 이제 모든 단어가 깔끔한 번호(<code>사과 = 1042</code>, <code>바나나 = 3891</code>, <code>자동차 = 772</code>)로 바뀌었습니다! 그런데 김지능이 번호표를 가만히 쳐다보다가 또 벽에 부딪힙니다. <em>"1042번이랑 3891번이랑 772번을 숫자로 비교해 보니, </em><em><code>사과</code>와 <code>바나나</code>가 비슷하고 <code>자동차</code>는 전혀 다르다는 '의미'</em><em>가 숫자 속에 전혀 안 들어 있네?"</em></li>
+</ul>
+<h3>6-2. 시험·실무에서 가장 많이 빠지는 오해 3가지</h3>
+<ul>
+<li><strong>오해 1: "토큰 1개는 무조건 단어 1개다."</strong></li>
+<li><strong>진실:</strong> 아닙니다! 영어는 보통 1단어가 1~1.3토큰이지만, 한국어는 서브워드나 바이트 단위로 쪼개져서 1단어가 2~3토큰이 되기도 합니다.</li>
+<li><strong>오해 2: "표제어 추출(<code>Lemmatizer</code>)이랑 어간 추출(<code>Stemmer</code>)은 완전히 같은 거다."</strong></li>
+<li><strong>진실:</strong> 어간 추출은 규칙대로 단어 끝을 기계적으로 잘라 버려 사전에 없는 단어가 나오기도 하지만, 표제어 추출은 사전을 참고해 정확한 기본형 단어(<code>was → be</code>, <code>studies → study</code>)로 복원합니다.</li>
+<li><strong>오해 3: "LLM 토크나이저도 불용어(<code>은/는/이/가</code>)와 느낌표를 다 지우고 입력한다."</strong></li>
+<li><strong>진실:</strong> 절대 안 됩니다! <code>"나는 너를 좋아해"</code>에서 조사 <code>'는'</code>과 <code>'를'</code>을 지우면 누가 누구를 좋아하는지 알 수 없고, <code>"파이썬 코드"</code>에서 띄어쓰기와 들여쓰기를 지우면 코딩이 망가집니다. LLM은 문장 부호와 조사까지 전부 토큰으로 보존합니다.</li>
+</ul>
+<hr/>
+<h2 id="quiz">⑦ 개발 현황 &amp; 3강 기말 체크포인트 + 실전 연습문제</h2>
+<h3>7-1. 현재 프로젝트 개발 현황 (<code>3 / 30강 · 10.0%</code>)</h3>
+<ul>
+<li><strong>완성된 것:</strong> OOV 문제 해결(서브워드 &amp; BPE 알고리즘), 특수 토큰 4종, 텍스트 정제(<code>re.sub</code>)·NLTK(<code>word_tokenize</code>, <code>stopwords</code>, <code>WordNetLemmatizer</code>)·한글 형태소(<code>Okt.nouns</code>)·<code>Counter</code>·<code>WordCloud</code></li>
+<li><strong>다음에 마주할 벽 (4강 예고):</strong>
+  김지능은 <code>사과 = 1번</code>, <code>바나나 = 2번</code>, <code>자동차 = 3번</code> 같은 단순 번호표에는 '의미의 거리'가 없다는 걸 깨닫습니다. 다음 <strong>4강</strong>에서는 단어 하나를 여러 숫자의 좌표(<strong>벡터와 임베딩</strong>)로 표현해 의미의 거리를 재고, 수업의 핵심인 <strong>NumPy 기초, 스케일링(<code>StandardScaler</code>), K-means 군집화(엘보·실루엣 &amp; 타이타닉 과제 5), 시각화 3종</strong>까지 한꺼번에 돌파합니다!</li>
+</ul>
+<h3>7-2. 오늘 회차 기말 핵심 체크포인트 (1분 총정리)</h3>
+<ul>
+<li>[ ] <strong>OOV 문제:</strong> 단어 단위 사전이 모르는 신조어·오타를 <code>&lt;UNK&gt;</code>로 뭉개는 현상 → <strong>서브워드(BPE)</strong>로 해결</li>
+<li>[ ] <strong>BPE 핵심 원리:</strong> 글자 단위 시작 → <strong>가장 빈도가 높은 인접 쌍</strong>을 반복 병합</li>
+<li>[ ] <strong>영문 전처리(<code>NLTK</code>):</strong> 정규식 정제 → <code>word_tokenize</code> → <code>stopwords</code> 제거 → <code>WordNetLemmatizer</code>(사전 기반 기본형)</li>
+<li>[ ] <strong>한글 전처리(<code>KoNLPy</code>):</strong> <code>Okt.nouns()</code> 명사 추출 → <code>Counter</code> 빈도 집계 → <code>WordCloud</code>(빈도 비례 크기)</li>
+<li>[ ] <strong>특수 토큰:</strong> <code>&lt;BOS&gt;</code>(시작), <code>&lt;EOS&gt;</code>(끝), <code>&lt;PAD&gt;</code>(길이 맞추기), <code>&lt;UNK&gt;</code>(미등록 단어)</li>
+</ul>
+<hr/>
+<h3>7-3. 3강 실전 연습문제 (5문항) — 스스로 먼저 풀어 보세요!</h3>
+<p><strong>문제 1 (객관식 · 토큰화 비교):</strong> 다음 중 어휘 사전에 없는 신조어나 오타(OOV)가 등장했을 때 가장 안정적으로 모든 문장을 쪼개어 표현할 수 있는 방식은?
+1. 띄어쓰기 기준 단어 사전
+2. BPE 기반 서브워드 토크나이저
+3. 한글 명사 추출기(<code>Okt.nouns</code>)만 단독 사용
+4. 불용어 사전</p>
+<p><strong>문제 2 (객관식 · 영문 전처리):</strong> 영문 단어 <code>'studies'</code>, <code>'studying'</code>을 사전을 참고하여 정확한 기본 원형 단어 <code>'study'</code>로 되돌리는 전처리 기법은?
+1. 불용어 제거 (<code>stopwords</code>)
+2. 표제어 추출 (<code>WordNetLemmatizer</code>)
+3. 원-핫 인코딩 (<code>get_dummies</code>)
+4. 패딩 (<code>&lt;PAD&gt;</code>)</p>
+<p><strong>문제 3 (객관식 · 한글 텍스트 분석):</strong> 스팸 문자 1,000통에서 가장 많이 쓰이는 핵심 명사 키워드 Top 10을 뽑아 <code>WordCloud</code>로 그리려고 한다. 가장 적절한 파이프라인은?
+1. <code>re.sub</code> 정제 → <code>okt.nouns()</code> → <code>Counter</code> → <code>WordCloud</code>
+2. <code>pd.cut()</code> → <code>Okt.nouns()</code> → <code>StandardScaler</code>
+3. <code>&lt;EOS&gt;</code> 추가 → <code>get_dummies</code> → <code>WordCloud</code>
+4. <code>re.sub</code> 정제 → <code>map()</code> → <code>WordNetLemmatizer</code></p>
+<p><strong>문제 4 (손계산 · BPE):</strong> 말뭉치에 <code>"a b c"</code>(4번), <code>"a b d"</code>(3번), <code>"b c e"</code>(1번)가 있다. BPE 알고리즘의 첫 번째 병합 단계에서 가장 먼저 합쳐지는 2글자 쌍은 무엇이며, 총 몇 번 등장했는가?</p>
+<p><strong>문제 5 (개념 서술 · 토크나이저):</strong> 전통 키워드 분석(<code>Okt.nouns</code>)에서는 조사나 느낌표를 제거하는 경우가 많지만, LLM 토크나이저(BPE)에서는 조사, 공백, 느낌표까지 모두 토큰으로 남기는 이유를 2문장 내외로 설명하시오.</p>
+<hr/>
+<h4>[정답 및 해설]</h4>
+<ul>
+<li><strong>문제 1 정답: 2번</strong> — BPE 서브워드는 자주 쓰이는 조합은 합치고 드문 신조어·오타는 기본 글자·바이트 조각으로 쪼개어 표현하므로 OOV 문제가 사실상 사라집니다.</li>
+<li><strong>문제 2 정답: 2번</strong> — 사전을 참조해 정확한 원형(표제어)을 찾아주는 것이 <code>WordNetLemmatizer</code>(표제어 추출)입니다.</li>
+<li><strong>문제 3 정답: 1번</strong> — 정규표현식으로 특수문자를 정제한 뒤 <code>okt.nouns()</code>로 명사만 추출하고 <code>Counter</code>로 빈도를 세어 <code>WordCloud</code>에 넘기는 것이 수업 표준 파이프라인입니다.</li>
+<li><strong>문제 4 정답: <code>(a, b)</code> 쌍, 총 7번</strong> — <code>a b</code>는 <code>"a b c"</code>(4번) + <code>"a b d"</code>(3번) = 7번 등장해, <code>b c</code>(4+1=5번)보다 많아 1등으로 병합됩니다.</li>
+<li><strong>문제 5 모범 답안:</strong> LLM은 단순히 단어 빈도를 세는 것이 아니라 문장 전체의 문맥과 문법, 어조까지 파악해 자연스러운 다음 토큰을 생성해야 한다. 만약 조사나 공백, 문장부호를 버리면 문장의 주체·목적어 관계와 코드의 들여쓰기 등이 훼손되어 원본 문장을 복원할 수 없기 때문이다.</li>
+</ul><p><a href="./?lesson=3&amp;track=quiz">연습문제 듣기</a> · <a href="script-03.html">낭독 대본 보기</a></p></main></body></html>

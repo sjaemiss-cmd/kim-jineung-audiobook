@@ -1,129 +1,240 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>5강 강의 교재 · 다음에 나올 단어를 맞히는 프로그램</title><link rel="stylesheet" href="reader.css"></head><body><header><div class="wrap"><span>김지능의 LLM 개발기</span><a href="./?lesson=5">플레이어 ↗</a></div></header><main class="wrap document"><p class="eyebrow">5강 · 강의 교재</p><h1>다음에 나올 단어를 맞히는 프로그램</h1><p>예상 정독 30~40분 · 손계산과 코드 추적 포함</p><details><summary>이 강의 목차</summary><nav><a href="#section-0">① 상황 발생 · 누구나 쓰는 말을 늘 추천한다</a><a href="#section-1">② 사고 과정 · 분모부터 종이에 동그라미 치자</a><a href="#section-2">③ 원리 학습 · 바로 앞 한 칸만 기억하는 기계</a><a href="#section-3">④ 직접 실험 · 봉투를 열기 전에 예측하기</a><a href="#section-4">⑤ 실제 구현 · 같은 두 통을 세 방식에 건네기</a><a href="#section-5">⑥ 의사결정 · 막을 것인가, 표시만 할 것인가</a><a href="#section-6">⑦ 개발 현황 · 다음 토큰이라는 목표를 실행하다</a><a href="#section-7">정독 노트 · 추천 점수와 스팸 점수의 증거를 추적하기</a><a href="#quiz">연습문제 · 조건의 방향을 바꾸면</a></nav></details>
-<h2 id="section-0">① 상황 발생 · 누구나 쓰는 말을 늘 추천한다</h2>
-<p>김지능은 문자 입력기에 자동 완성을 붙입니다. 입력한 글자가 없어도 제일 많이 나온 말을 하나 보여 주면 어떨까요? 그런데 친구가 ‘오늘’이라고 써도, 가게에서 ‘무료’라고 써도 추천 창은 똑같습니다. 여러분의 휴대전화에서 ‘내일’ 다음과 ‘당첨’ 다음에 같은 후보 하나만 뜬다고 상상해 보세요. 프로그램에 들어간 문자 수를 두 배로 늘리면 이 문제가 저절로 풀릴까요? 입력을 보지 않고 전체 빈도만 세는 규칙을 고집하면 순위는 바뀌어도 상황에 둔감한 성질은 남습니다.</p>
-<p>앞서 만든 예시 문자 열 통을 다시 엽니다. 첫 여덟 통을 읽고 규칙을 배우고, 아홉 번째와 열 번째는 봉투에 넣어 둡시다. 맨 앞에는 ‘무료 쿠폰’, ‘오늘 회의’, ‘쿠폰 당첨’, ‘오늘 점심’이 있어요. 이어서 ‘무료 당첨’, ‘회의 일정’, ‘무료 쿠폰 당첨’, ‘점심 일정’입니다. ‘무료’라는 말을 들었을 때 바로 다음 한 칸에 무슨 말이 실제로 왔는지 세어 보세요. 무료로 시작한 세 통 가운데 두 통에는 쿠폰, 한 통에는 당첨이 바로 뒤에 옵니다. 중간에 쿠폰을 거쳐 나온 당첨까지 세어 버리면 우리가 정한 문제를 바꾼 거예요.</p>
-<h2 id="section-1">② 사고 과정 · 분모부터 종이에 동그라미 치자</h2>
-<p>누군가 ‘쿠폰일 확률은 삼분의 이’라고 말했어요. 김지능은 분모인 세 건에 동그라미를 칩니다. 왜 여덟 통 전체가 아니죠? 앞 단어가 무료인 자리만 골랐고, 그 자리에서 이어지는 단어를 보기 때문이에요. 또 왜 쿠폰이 들어간 세 통이 아니죠? 지금 이미 알고 있는 쪽은 앞의 무료입니다. 쿠폰이 보였을 때 앞이 무료였을 확률을 묻는다면 표에서 다른 방향으로 합쳐야 해요. 조건을 뒤집어도 같은 수가 나오리라는 보장은 없습니다.</p>
-<p>예를 들어 문자 백 통 가운데 스팸이 열 통, 그중 쿠폰을 담은 스팸이 여덟 통이라고 하죠. 정상 문자 아흔 통 중 열여덟 통에도 쿠폰이 들어 있어요. 스팸일 때 쿠폰을 볼 확률은 십분의 팔이에요. 쿠폰이 있는 문자에서 스팸일 확률은 어떨까요? 쿠폰을 담은 스물여섯 통을 먼저 모으고 그중 스팸 여덟 통을 셉니다. 대략 삼십일 퍼센트예요. 같은 여덟 통을 분자로 쓰고도 답은 달라지죠. 초대장을 스팸함으로 보내 버리는 실수를 줄이려면 이런 조건의 방향을 명확하게 써야 합니다.</p>
-<h2 id="section-2">③ 원리 학습 · 바로 앞 한 칸만 기억하는 기계</h2>
-<p>단어 하나씩 세는 것을 유니그램, 이웃한 둘을 한 묶음으로 세는 것을 바이그램, 셋이면 트라이그램이라고 해요. 엔그램은 이렇게 연속된 조각을 일정 개수로 묶는 이름이에요. 바이그램 언어 모델은 앞에 긴 문장이 있어도 지금 단어 하나만 같으면 다음 후보에 같은 분포를 줍니다. 긴 문맥을 버리는 대신 더 적은 자료로 표를 채울 수 있어요. 문맥을 늘리면 자세한 구분이 가능해지지만 한 번도 안 본 조합이 빠르게 늘어납니다.</p>
-<p>김지능은 문장의 끝도 하나의 후보로 추가했어요. ‘무료 쿠폰’이라는 한 통과 ‘쿠폰 당첨’이라는 다음 통을 그냥 붙이면 어떻게 될까요? 두 통 사이에 실제 발신자가 쓴 적 없는 ‘쿠폰 쿠폰’이 생겨요. 끝 기호를 두면 문장을 끝낼 가능성도 배울 수 있습니다. ‘쿠폰’ 뒤를 세어 볼까요? 처음 통에서는 끝 기호, 세 번째 통에서는 당첨, 일곱 번째 통에서도 당첨이에요. 그래서 당첨은 삼분의 이, 종료는 삼분의 일입니다. 앞에서 센 무료 다음 쿠폰 확률과 같은 숫자가 나온 건 우연이에요. 표에서 가리키는 줄은 완전히 다릅니다.</p>
-<p>표에 없는 사건에 확률을 영으로 주면 문장의 확률을 곱할 때 문제가 생겨요. ‘무료 회의’라는 문장은 훈련 표에서 본 적이 없죠. 이 한 번의 영 때문에 뒤에 얼마나 그럴듯한 단어가 오든 전체 확률이 영이 돼요. 한 가지 보정은 가능한 후보마다 가상의 관측 한 번을 얹는 방법입니다. 더한 횟수만큼 분모도 키워야 전체가 일을 유지해요. 다음 후보가 훈련 단어 일곱 개와 끝 기호 하나면 총 여덟 개예요. 무료 다음 회의는 영 더하기 일을, 무료 다음 관측 세 번에 여덟을 더한 십일로 나눠 십일분의 일이 됩니다. 너무 드문 단어를 전부 같은 값으로 보완하는 데는 한계가 있어요.</p>
-<p>분류기는 다른 질문을 받아요. 이 본문이 들어왔을 때 스팸과 정상 가운데 어느 쪽이 더 그럴듯할까요? 먼저 스팸 집단 안에서 각 단어가 얼마나 자주 나오는지 세고, 정상 집단 안에서도 같은 일을 합니다. 각 집단이 원래 얼마나 자주 나오는지를 곱해 두 집단의 점수를 비교하죠. 다항 나이브 베이즈에서는 집단이 주어졌을 때 단어의 출현을 단순하게 취급해서, 같은 단어가 두 번 있다면 그 단어의 확률을 두 번 곱합니다. 단어의 순서가 뒤바뀌어도 같은 횟수 벡터라면 같은 결과예요. ‘유료 전환 취소’와 ‘취소 전환 유료’처럼 순서가 뜻에 미치는 영향은 이 표현에서 사라질 수 있습니다.</p>
-<h2 id="section-3">④ 직접 실험 · 봉투를 열기 전에 예측하기</h2>
-<p>라벨을 드릴게요. 처음 여덟 통 중 첫째, 셋째, 다섯째, 일곱째가 스팸이고 나머지는 정상이에요. 단어를 중복 없이 적으면 무료, 쿠폰, 당첨, 오늘, 회의, 점심, 일정 일곱 종류죠. 종이에 일곱 열을 그리고 위쪽은 스팸, 아래쪽은 정상으로 둡니다. 스팸에서 무료, 쿠폰, 당첨은 각각 세 번이라 합계 아홉이에요. 정상에서는 오늘, 회의, 점심, 일정이 각각 두 번이라 합계 여덟입니다. 문서 수는 양쪽 네 통이지만 단어 발생 횟수는 다르죠. 단어 확률의 분모를 네 통으로 잡으면 한 행의 합이 일이 되지 않습니다.</p>
-<p>아홉 번째 본문이 ‘무료 회의’입니다. 각 단어 칸마다 가상의 한 번을 더하는 보정을 적용하세요. 스팸 점수는 이분의 일 곱하기 십육분의 사 곱하기 십육분의 일이에요. 정상 점수는 이분의 일 곱하기 십오분의 일 곱하기 십오분의 삼이죠. 공통인 이분의 일을 잠시 지우고 비교하면 이백오십육분의 사가 이백이십오분의 삼보다 조금 큽니다. 따라서 스팸으로 찍습니다. 이 값은 이미 정규화한 사후 확률이 아니라 두 집단을 비교하는 점수예요. 확률이 필요하다면 스팸 점수를 두 점수의 합으로 나눠요.</p>
-<p>열 번째는 ‘오늘 쿠폰’이에요. 앞서 구한 두 곱에서 스팸 쪽의 두 분자는 일과 사, 정상 쪽은 삼과 일이 됩니다. 순서만 달라졌고 곱은 같아요. 또 스팸입니다. 이제 봉투를 열죠. 우리가 미리 정한 정답은 아홉 번째가 정상, 열 번째가 스팸이에요. 예측 둘 중 하나가 맞았어요. 실제 정상을 스팸이라고 한 한 건이 거짓 양성, 실제 스팸을 잡아낸 한 건이 참 양성입니다. 여기서 양성은 걸러야 할 스팸을 뜻해요. 두 건이라는 크기를 잊은 채 ‘정확도 오십 퍼센트’만 기억하면 다음 실험에서 성급하게 모델을 버릴 수 있습니다.</p>
-<p>혼동행렬의 행은 실제, 열은 예측으로 적어요. 순서를 정상 다음 스팸으로 고정하면 윗줄은 영과 일, 아랫줄도 영과 일이에요. 정확도는 대각선의 합을 전체로 나눠 이분의 일입니다. 정밀도는 스팸이라고 한 두 통 중 실제 스팸 한 통이라 이분의 일, 재현율은 놓치지 않고 스팸 한 통을 잡았으니 일입니다. ‘스팸을 다 잡았다’와 ‘막은 문자는 전부 스팸이다’가 다르다는 것을 이 작은 표가 보여 줘요. 둘 가운데 어느 오류가 더 아픈지는 쓰임에 달려 있습니다.</p>
-<h2 id="section-4">⑤ 실제 구현 · 같은 두 통을 세 방식에 건네기</h2>
-<p>첫 셀에서는 문장 하나가 끝날 때마다 다음 문장으로 넘어갑니다. 앞 단어는 분모를 고르는 열쇠예요. 자기 전에 확률 셋을 손으로 적어 보고 출력과 비교해 보세요. 무료 다음 쿠폰, 쿠폰 다음 끝, 무료 다음 회의 순서예요. 마지막 값만 가산 보정을 적용합니다.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span><span class="p">,</span> <span class="n">defaultdict</span>
-<span class="n">messages</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"무료 쿠폰"</span><span class="p">,</span><span class="s2">"오늘 회의"</span><span class="p">,</span><span class="s2">"쿠폰 당첨"</span><span class="p">,</span><span class="s2">"오늘 점심"</span><span class="p">,</span><span class="s2">"무료 당첨"</span><span class="p">,</span>
-            <span class="s2">"회의 일정"</span><span class="p">,</span><span class="s2">"무료 쿠폰 당첨"</span><span class="p">,</span><span class="s2">"점심 일정"</span><span class="p">,</span><span class="s2">"무료 회의"</span><span class="p">,</span><span class="s2">"오늘 쿠폰"</span><span class="p">]</span>
-<span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
-<span class="n">train</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">messages</span><span class="p">[:</span><span class="mi">8</span><span class="p">],</span> <span class="n">messages</span><span class="p">[</span><span class="mi">8</span><span class="p">:]</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">transitions</span><span class="p">(</span><span class="n">docs</span><span class="p">):</span>
-    <span class="n">table</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="n">Counter</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">doc</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">:</span>
-        <span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"&lt;s&gt;"</span><span class="p">,</span> <span class="o">*</span><span class="n">doc</span><span class="o">.</span><span class="n">split</span><span class="p">(),</span> <span class="s2">"&lt;/s&gt;"</span><span class="p">]</span>
-        <span class="k">for</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">words</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
-            <span class="n">table</span><span class="p">[</span><span class="n">left</span><span class="p">][</span><span class="n">right</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
-    <span class="k">return</span> <span class="n">table</span>
-<span class="n">vocab</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span> <span class="k">for</span> <span class="n">doc</span> <span class="ow">in</span> <span class="n">train</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">split</span><span class="p">()}</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"&lt;/s&gt;"</span><span class="p">}</span>
-<span class="n">table</span> <span class="o">=</span> <span class="n">transitions</span><span class="p">(</span><span class="n">train</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">prob</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">prev</span><span class="p">,</span> <span class="n">word</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
-    <span class="n">row</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">prev</span><span class="p">,</span> <span class="p">{})</span>
-    <span class="k">return</span> <span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">alpha</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">+</span> <span class="n">alpha</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">prob</span><span class="p">(</span><span class="n">table</span><span class="p">,</span><span class="s2">"무료"</span><span class="p">,</span><span class="s2">"쿠폰"</span><span class="p">),</span> <span class="n">prob</span><span class="p">(</span><span class="n">table</span><span class="p">,</span><span class="s2">"쿠폰"</span><span class="p">,</span><span class="s2">"&lt;/s&gt;"</span><span class="p">),</span> <span class="n">prob</span><span class="p">(</span><span class="n">table</span><span class="p">,</span><span class="s2">"무료"</span><span class="p">,</span><span class="s2">"회의"</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
-</code></pre></div>
-<p>두 번째 셀에서는 텍스트를 횟수로 바꿔요. 구두점을 공백으로 바꾸고 영문은 소문자로 맞춥니다. 불용어는 뜻을 직접 확인한 뒤 빼야 해요. ‘무료 아님’에서 부정을 빼면 뜻이 뒤집히죠. 실습 자료에서는 제거하기로 정한 영문 관사 하나만 지정해 둡니다. 변환기의 사전과 분류기의 확률은 처음 여덟 통에서만 구해요. 시험 두 통을 먼저 섞어 사전을 만들면 실제 운용에서 몰랐을 표현을 미리 본 셈이에요.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_extraction.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">CountVectorizer</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.naive_bayes</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultinomialNB</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">confusion_matrix</span><span class="p">,</span> <span class="n">accuracy_score</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">clean</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[^가-힣a-z0-9\s]"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">text</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
-<span class="n">vec</span> <span class="o">=</span> <span class="n">CountVectorizer</span><span class="p">(</span><span class="n">preprocessor</span><span class="o">=</span><span class="n">clean</span><span class="p">,</span> <span class="n">tokenizer</span><span class="o">=</span><span class="nb">str</span><span class="o">.</span><span class="n">split</span><span class="p">,</span> <span class="n">token_pattern</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">stop_words</span><span class="o">=</span><span class="p">[</span><span class="s2">"the"</span><span class="p">])</span>
-<span class="n">counts</span> <span class="o">=</span> <span class="n">vec</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">train</span><span class="p">)</span>
-<span class="n">nb</span> <span class="o">=</span> <span class="n">MultinomialNB</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="n">labels</span><span class="p">[:</span><span class="mi">8</span><span class="p">])</span>
-<span class="n">pred</span> <span class="o">=</span> <span class="n">nb</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">vec</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">test</span><span class="p">))</span>
-<span class="n">cm</span> <span class="o">=</span> <span class="n">confusion_matrix</span><span class="p">(</span><span class="n">labels</span><span class="p">[</span><span class="mi">8</span><span class="p">:],</span> <span class="n">pred</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">vec</span><span class="o">.</span><span class="n">get_feature_names_out</span><span class="p">(),</span> <span class="n">pred</span><span class="p">,</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">labels</span><span class="p">[</span><span class="mi">8</span><span class="p">:],</span> <span class="n">pred</span><span class="p">))</span>
-<span class="k">assert</span> <span class="n">cm</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="o">==</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]]</span>
-<span class="n">sns</span><span class="o">.</span><span class="n">heatmap</span><span class="p">(</span><span class="n">cm</span><span class="p">,</span> <span class="n">annot</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">"d"</span><span class="p">,</span> <span class="n">xticklabels</span><span class="o">=</span><span class="p">[</span><span class="s2">"normal"</span><span class="p">,</span><span class="s2">"spam"</span><span class="p">],</span> <span class="n">yticklabels</span><span class="o">=</span><span class="p">[</span><span class="s2">"normal"</span><span class="p">,</span><span class="s2">"spam"</span><span class="p">])</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"predicted"</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"actual"</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-</code></pre></div>
-<p>세 번째 셀에서는 바이그램을 분류에도 써 봐요. 다음 말을 하나 추천하는 원래 출력과 스팸 라벨은 단위가 달라서 서로 바로 채점할 수 없어요. 정상 문자만 모아 만든 표와 스팸 문자만 모아 만든 표 두 개를 준비하고, 같은 본문을 처음부터 끝까지 읽었을 때 어느 쪽이 큰 확률을 주는지 비교합니다. 문장이 길어져 아주 작은 수를 계속 곱하면 컴퓨터에서 영으로 떨어질 수 있으니 로그를 취해 더해요. 로그 함수는 양수의 대소 순서를 보존합니다.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span>
-<span class="n">models</span> <span class="o">=</span> <span class="p">[</span><span class="n">transitions</span><span class="p">([</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span><span class="p">,</span><span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">labels</span><span class="p">[:</span><span class="mi">8</span><span class="p">])</span> <span class="k">if</span> <span class="n">y</span> <span class="o">==</span> <span class="n">c</span><span class="p">])</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]]</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">class_scores</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
-    <span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"&lt;s&gt;"</span><span class="p">,</span> <span class="o">*</span><span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">(),</span> <span class="s2">"&lt;/s&gt;"</span><span class="p">]</span>
-    <span class="k">return</span> <span class="p">[</span><span class="n">log</span><span class="p">(</span><span class="mf">.5</span><span class="p">)</span> <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="n">log</span><span class="p">(</span><span class="n">prob</span><span class="p">(</span><span class="n">t</span><span class="p">,</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span><span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">words</span><span class="p">,</span><span class="n">words</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">models</span><span class="p">]</span>
-<span class="k">for</span> <span class="n">doc</span> <span class="ow">in</span> <span class="n">test</span><span class="p">:</span>
-    <span class="n">normal</span><span class="p">,</span> <span class="n">spam</span> <span class="o">=</span> <span class="n">class_scores</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">normal</span><span class="p">,</span><span class="mi">3</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">spam</span><span class="p">,</span><span class="mi">3</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">spam</span> <span class="o">&gt;</span> <span class="n">normal</span><span class="p">))</span>
-</code></pre></div>
-<p>큰 언어 모델에 같은 두 문자를 넣을 때는 문제 정의부터 고정합니다. ‘아래 문자가 광고성 스팸이면 스팸, 아니면 정상만 답하세요. 본문은 무료 회의.’ 다음에는 본문만 오늘 쿠폰으로 바꿔요. 맥락이 너무 짧아 실제 발신 의도가 불분명하다는 것도 비교의 일부예요. 모델 이름, 실행 조건, 실제로 받은 답을 적고, 아직 실행하지 않은 칸은 비워 두세요. 큰 모델도 근거 없는 확신으로 답하거나 설명을 덧붙여 출력 형식을 어길 수 있어요. 자유 문장을 라벨로 바꾸는 규칙도 채점 전에 정해야 공평합니다.</p>
-<h2 id="section-5">⑥ 의사결정 · 막을 것인가, 표시만 할 것인가</h2>
-<p>김지능의 첫 기능은 자동 삭제가 아니라 추천어를 보여 주는 기능이었죠. 훈련 표에 앞 단어가 충분히 있으면 바이그램 분포로 후보를 보여 주고, 처음 보는 앞말이면 전체 빈도로 돌아가는 작은 기준선을 둡니다. 같은 입력에 대해 어떤 횟수 때문에 그 결과가 나왔는지 설명할 수 있어요. ‘무료’ 뒤에서 실제로 일어난 일을 보여 주는 도구입니다. 긴 문장 전체의 의도까지 알아야 할 때 어느 지점부터 이 도구가 흔들리는지 기록해 둡니다.</p>
-<p>스팸 표시에서는 거짓 양성을 따로 모읍니다. ‘무료 회의’를 자동 삭제하면 중요한 회의 초대를 잃을 수 있으니까요. 검토함에 잠시 모으는 방식이라면 운영 비용이 달라져요. 점수가 낮은 경계 사례를 사람이 다시 볼 수 있는지, 시간 흐름에 따라 쿠폰의 의미와 발신 패턴이 변하는지도 확인해야 해요. 우리 두 통에 임계값을 맞추고 같은 두 통에서 개선됐다고 보고하면 쉬워 보이지만 그 실험은 새 자료에서의 성능을 알려 주지 않습니다.</p>
-<h2 id="section-6">⑦ 개발 현황 · 다음 토큰이라는 목표를 실행하다</h2>
-<p>이제 김지능은 문장에서 바로 앞 토큰을 보고 다음 토큰의 확률을 계산할 수 있어요. 이 모델은 글 전체를 저장해 두고 비슷한 문장을 찾아 복사하는 코드와 달라요. 표 한 줄에 다음 후보들의 횟수만 남거든요. ‘무료’ 뒤에 ‘쿠폰’이 자주 나온다는 것과 쿠폰이라는 단어가 진짜 혜택을 보장한다는 것은 별개의 주장입니다. 빈도표로 답할 수 있는 질문의 경계를 한 줄 적어 보세요.</p>
-<p>다음에는 김지능이 표를 비축하는 대신 여러 입력에 가중치를 곱해 점수 하나를 만드는 뉴런을 살펴봅니다. 그때도 오늘의 점검 순서는 그대로 쓸 수 있어요. 무엇을 이미 알고 있는가, 무엇을 예측할 것인가, 정답은 어디서 왔는가, 무엇을 한 번도 안 본 상태로 남겨 두었는가. 이 네 질문에 답하면 모델 이름이 달라져도 실험의 뼈대가 보입니다.</p>
-<h2 id="section-7">정독 노트 · 추천 점수와 스팸 점수의 증거를 추적하기</h2>
-<h3>분모가 달라지는 세 장의 표</h3>
-<p>첫 번째 표의 행은 바로 앞 단어, 열은 다음 단어다. 둘째 표의 행은 실제 집단, 열은 사전 속 단어이고 안에는 출현 횟수를 넣는다. 셋째 표의 행은 실제 집단, 열은 예측 집단이고 각 칸에 들어가는 것은 문자 통수다. 세 표 모두 칸에 숫자를 쓰지만 합의 단위는 서로 다르다. 첫째 표의 무료 행 합은 무료 뒤에 일어난 전이 수, 둘째 표의 스팸 행 합은 스팸 문자 속 단어 수, 셋째 표의 스팸 행 합은 시험에서 실제로 스팸이었던 통수다. 풀이를 시작하기 전에 종이에 표마다 단위를 써 보자.</p>
-<p>‘무료’ 뒤에서 얻은 두 후보 중 더 높은 쪽만 매번 출력한다고 생각하자. 쿠폰이 두 번, 당첨이 한 번이므로 무료 다음에는 늘 쿠폰을 고른다. 쿠폰 다음에는 당첨이 두 번, 종료가 한 번이다. 당첨 다음은 종료 세 번이다. 그래서 무료 → 쿠폰 → 당첨 → 종료라는 짧은 길을 얻는다. 두 후보를 빈도에 비례해 무작위로 고르는 규칙에서는 무료 다음 곧장 당첨도 가능하다. 가장 높은 확률의 단어를 <em>하나씩</em> 고르는 것과 가능한 문장 전체 중 가장 확률이 높은 문장을 찾는 것은 다른 계산이다. 첫 단계에서 조금 덜 유력해도 이후 단계가 매우 확실한 경로가 있을 수 있다.</p>
-<p>예를 만들어 보자. 첫 단어 A의 확률이 0.6이고 B의 확률이 0.4다. A 뒤에는 두 후보가 0.5씩, B 뒤에는 한 후보가 1.0이라고 하자. 길이 두 칸에서 A로 시작한 가장 좋은 경로의 확률은 0.3, B로 시작한 경로는 0.4다. 눈앞에서 최고인 A를 골랐어도 전체 경로는 B 쪽이 더 크다. 이 반례는 다음 토큰을 잘 예측하는 문제와 문장 전체가 어떻게 완성되는지 살피는 문제의 차이를 보여 준다.</p>
-<h3>단어 하나를 더 보았을 때 판정이 바뀌는 이유</h3>
-<p>훈련에서 ‘무료’는 스팸 세 번, 정상 영 번이었다. 그렇다고 새 문자가 무료를 포함한다는 사실 하나로 확률 100%를 주지 않는다. 원래 표본 수가 적어서 단 한 번도 보지 못한 일이 새 입력에서는 충분히 일어날 수 있다. 가상의 한 번씩을 더하면 스팸 안에서의 무료 확률은 4/16, 정상 안에서는 1/15이다. 두 값을 나누면 3.75다. 사전 확률이 같았다면 이 단어를 관측한 뒤의 스팸 쪽 상대 점수가 그만큼 커진다. 회의는 반대로 (1/16)/(3/15)=0.3125다. 두 증거를 같이 주면 3.75 곱하기 0.3125, 약 1.17이다. 스팸 쪽이 겨우 앞선다.</p>
-<p>이 상대 점수 1.17을 ‘117% 확률’이라고 부르면 안 된다. 두 집단 가운데 하나가 반드시 정답이라고 가정하고 점수를 확률로 정규화하면 약 1.17/(1+1.17), 즉 약 54%가 된다. 게다가 이 수치는 우리 작은 모형이 가정한 분포 아래의 출력이다. 실제 서비스에서는 비슷한 점수의 문자 백 건 중 몇 건이 정말 스팸이었는지를 새로운 자료로 확인해야 ‘54%’가 경험적으로도 맞는지 말할 수 있다.</p>
-<p>어느 날 검토함의 실제 스팸 비율이 10%로 줄었다고 가정하자. 단어의 집단별 분포가 그대로여도 사전 오즈가 1 대 9로 바뀐다. 단어가 주는 상대 증거 1.17을 곱하면 스팸 쪽이 뒤진다. 훈련 자료에서 두 집단을 억지로 반반 모아 둔 뒤 실제 환경에 배치하면 어떤 문제가 생길 수 있는지 설명해 보자. 목표 사용 환경의 분포가 바뀌었을 때에는 점수만 재조정해도 되는 경우와 단어 사용 방식 자체가 달라져 다시 학습해야 하는 경우를 구별해야 한다.</p>
-<h3>분할 전에 하면 안 되는 일</h3>
-<p>훈련과 시험 모두에 ‘오늘’이 있어야 공정하다고 생각하고 시험에 맞춰 훈련을 바꾸고 싶어질 수 있다. 그러나 처음 보는 표현을 만났을 때의 성능을 재려는 실험에서는 그런 변경이 평가 문제 자체를 바꾼다. 같은 홍보 문구에 주문 번호만 바꾼 문자들이 여러 통이라면 임의 행 분할로 거의 똑같은 문장이 양쪽에 들어갈 수 있다. 이때 높은 점수는 새 유형을 알게 됐다는 뜻으로 해석하기 어렵다. 같은 발신 캠페인이나 날짜를 기준으로 분리하는 실험도 필요하다. 이번 작은 표의 마지막 두 행은 계산을 따라가기 편하게 고정한 교육용 분할이다.</p>
-<p>어휘를 고르는 단계와 수치를 학습하는 단계를 분리해서 생각하자. 시험에만 ‘예약’이 있다면 학습 사전에 그 열이 생기지 않는다. 분류기 입력에서 ‘예약’이 빠지는 것은 한계이면서 바로 관측해야 할 현상이다. 미리 전체를 보고 열을 늘리면 처음 보는 단어가 들어왔을 때 서비스가 실제로 경험할 상황과 달라진다. 반대로 그저 원문을 UTF-8에서 유니코드 문자열로 읽는 작업은 통계를 적합하는 과정이 아니다. ‘전처리’라는 넓은 이름만 보지 말고 각 단계가 자료 전체에서 무엇을 배워 저장하는지 물어야 한다.</p>
-<h3>기준선을 여러 개 두는 이유</h3>
-<p>항상 스팸이라고 답하는 제일 단순한 규칙은 시험 두 건에서 오늘의 단어 분류기와 정확도 및 혼동행렬이 같다. 그렇다고 두 규칙의 판단 기준이 같은 것은 아니다. 처음 여덟 통의 특징을 바꾼 뒤 새 본문 ‘회의 일정’과 ‘무료 당첨’을 넣어 보자. 항상 스팸인 규칙은 변하지 않지만 단어 분류기는 단어의 분포에 따라 달라질 수 있다. 같은 점수 하나에서 멈추면 비용이 더 드는 모델을 굳이 쓰는 근거가 보이지 않는다.</p>
-<p>최종 비교 기록에는 ‘정답’, ‘받은 출력’, ‘라벨 변환 성공 여부’, ‘틀린 이유에 대한 가설’을 나눠 적는다. 설명이 긴 언어 모델 출력에 ‘정상’이라는 문자열이 들어 있다는 이유만으로 바로 정상 판정을 내리면 ‘정상이 아닙니다’도 정상으로 잡히는 오류가 생긴다. 허용된 라벨 하나와 정확히 일치할 때만 유효로 정하는 규칙은 검산하기 쉽다. 형식 오류를 정확도 계산에서 조용히 제외하면 실제 사용자가 받은 실패가 사라지니 유효 응답률도 함께 적는다.</p>
-<p>마지막으로 아홉 번째 문자가 실제로는 유료 광고였다는 새 증거가 나왔다고 가정하자. 바뀐 정답으로 혼동행렬을 다시 그리고 원래 표와 달라진 칸을 표시한다. 모델과 예측은 그대로여도 지표는 변한다. 그러므로 평가 기록에는 자료 버전과 정답이 어디서 왔는지도 필요하다. 손계산으로 이 과정을 한 번 마쳐 보면 큰 모델을 만났을 때도 결과가 바뀐 원인을 모델, 입력, 채점으로 나누어 추적할 수 있다.</p>
-<h3>같은 두 문자의 실행 결과</h3>
-<p>훈련에 쓴 문자 8통을 고정했다. Naive Bayes와 클래스별 bigram은 두 집단에 같은 사전 확률을 주었다. 언어 모델에는 본문별로 새 대화를 열어 본편의 한 단어 응답 지시만 주었다.</p>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>5강 강의 교재 · 다음에 나올 단어를 맞히는 프로그램</title><link rel="stylesheet" href="reader.css"></head><body><header><div class="wrap"><span>김지능의 LLM 개발기</span><a href="./?lesson=5">플레이어 ↗</a></div></header><main class="wrap document"><p class="eyebrow">5강 · 강의 교재</p><h1>다음에 나올 단어를 맞히는 프로그램</h1><p>예상 정독 30~40분 · 손계산과 코드 추적 포함</p><details><summary>이 강의 목차</summary><nav><a href="#section-0">① 상황 발생 — 드디어 다음 단어를 예측해 보려는데</a><a href="#section-1">② 사고 과정 — 빈도로 미래를 점치는 통계의 아이디어와 한계</a><a href="#section-2">③ 원리 학습 — 조건부 확률 · N-gram · 나이브 베이즈 · 혼동행렬</a><a href="#section-3">④ 직접 실험 — 손계산 3종 세트 (Bigram · 나이브 베이즈 · 혼동행렬)</a><a href="#section-4">⑤ 실제 구현 — CountVectorizer + MultinomialNB &amp; 혼동행렬 코드</a><a href="#section-5">⑥ 의사결정 — 통계 모델의 한계와 시즌 2 인공신경망으로의 도약</a><a href="#quiz">⑦ 개발 현황 &amp; 시즌 1 완결 총정리 + 5강 실전 연습문제</a></nav></details>
+<blockquote>
+<p><strong>LLM 핵심 개념:</strong> 확률 · 조건부 확률 <code>P(B │ A)</code> · 베이즈 정리 · 통계적 언어 모델 · N-gram · 희소성(Sparsity) &amp; 라플라스 스무딩 · 통계 모델의 한계<br/>
+<strong>함께 녹인 대학 수업:</strong><br/>
+- 「인공지능의 활용」 11주: 스팸 문자 분류(텍스트 정제 → <code>CountVectorizer</code> → <code>MultinomialNB</code> 나이브 베이즈 → <code>accuracy_score</code>, <code>confusion_matrix</code>)<br/>
+- 「데이터분석개론」 13주 연결: 혼동행렬(TP/FP/FN/TN), 정확도·정밀도·재현율 손계산<br/>
+- 관통 비교 실험: 같은 스팸 문자 10건으로 <strong><code>CountVectorizer + MultinomialNB</code> vs <code>N-gram</code> vs <code>LLM</code></strong> 비교<br/>
+<strong>이번 강의를 다 읽고 나면 스스로 답할 수 있어야 하는 질문 5가지:</strong><br/>
+1. <strong>조건부 확률 <code>P(B │ A)</code></strong>이란 무엇이며, <strong>N-gram 언어 모델</strong>은 어떻게 이 확률로 다음 단어를 맞힐까?<br/>
+2. 책에 한 번도 안 나온 단어 조합이 등장하면 N-gram 확률이 <code>0</code>이 되어 버리는 <strong>희소성(Sparsity)</strong> 문제는 왜 생기고 어떻게 완화할까?<br/>
+3. <strong>나이브 베이즈(<code>MultinomialNB</code>)</strong>는 왜 이름에 '순진한(Naive)'이 붙었고, <strong><code>CountVectorizer</code></strong>와 짝을 이뤄 어떻게 스팸을 분류할까?<br/>
+4. <strong>혼동행렬(Confusion Matrix)</strong>의 4칸(TP, FP, FN, TN)을 읽고 <strong>정확도·정밀도·재현율</strong>을 손으로 어떻게 계산할까?<br/>
+5. N-gram 같은 통계적 언어 모델만으로는 왜 ChatGPT 같은 범용 LLM을 만들 수 없고, <strong>시즌 2 인공신경망</strong>으로 넘어가야 할까?</p>
+</blockquote>
+<hr/>
+<h2 id="section-0">① 상황 발생 — 드디어 다음 단어를 예측해 보려는데</h2>
+<p>1강에서 문제를 정의했고, 2강에서 문자를 숫자로 바꿨으며, 3강에서 BPE 토큰으로 쪼개고, 4강에서 의미 좌표까지 배웠습니다. 이제 김지능은 신이 나서 드디어 <strong>첫 번째 다음 단어 예측 프로그램</strong>을 만들려 합니다!</p>
+<blockquote>
+<p><em>"잠깐, 어렵게 인공신경망부터 짤 필요 있나? 우리가 모은 엄청난 양의 책과 뉴스에서 </em><em>'이 단어 뒤에 저 단어가 몇 번 나왔는지' 횟수만 다 세어 두면</em><em> 제일 많이 나온 단어를 다음 단어로 찍으면 되잖아!"</em></p>
+</blockquote>
+<p>김지능은 아주 간단하고 직관적인 통계를 이용해 첫 언어 모델을 만듭니다. 실제로 초기 문장은 꽤 그럴듯하게 이어졌습니다. <code>"오늘 날씨가 "</code> 뒤에 <code>"좋다"</code>가 100번, <code>"춥다"</code>가 30번 나왔으니 <code>"좋다"</code>를 고르는 식이었죠.</p>
+<p>그런데 긴 문장을 넣거나 조금만 새로운 표현을 입력하자마자 프로그램이 <strong>완전히 먹통</strong>이 되어 버립니다!
+- <code>"어제 밤에 친구랑 강남역에서 맛있는 김치찌개를 "</code> → 앞의 <code>'어제'</code>, <code>'밤에'</code>, <code>'강남역'</code> 같은 긴 문맥이 길어질수록, 완전히 똑같은 문장이 데이터에 1번도 나온 적이 없어서 확률이 <strong><code>0%</code>로 폭발</strong>해 버린 것입니다!</p>
+<hr/>
+<h2 id="section-1">② 사고 과정 — 빈도로 미래를 점치는 통계의 아이디어와 한계</h2>
+<p>김지능은 종이에 두 가지 문제를 적었습니다.</p>
+<ol>
+<li><strong>문맥을 얼마나 길게 볼 것인가? (N-gram의 딜레마)</strong>
+   - 앞 단어 <strong>딱 1개</strong>만 보고 다음 단어를 찍으면(<code>Bigram</code>), 데이터에 많이 있어서 확률 계산은 잘 되지만 문장 전체 앞뒤 맥락을 다 까먹어서 횡설수설합니다.
+   - 반대로 앞 단어 <strong>10개</strong>를 한꺼번에 보고 다음 단어를 찍으면(<code>11-gram</code>), 그 10개 단어가 순서까지 똑같이 들어 있는 문장이 책 전체를 뒤져도 단 1개도 없어서 예측을 아예 못 합니다!</li>
+<li><strong>스팸 분류처럼 '단어 주머니'로 통계를 내면 어떨까?</strong>
+   - 순서를 조금 포기하는 대신, 문자 안에 <code>'무료'</code>, <code>'당첨'</code>, <code>'할인'</code> 같은 단어가 몇 번 들어있는지만 세어 스팸 확률을 계산하는 <strong>나이브 베이즈(<code>MultinomialNB</code>)</strong>는 스팸 분류를 기가 막히게 잘 해냅니다!
+   - 하지만 <strong>"문장을 새로 생성"하는 LLM</strong>에서는 단어 순서가 생명이라 단순 빈도표만으로는 한계가 뚜렷합니다.</li>
+</ol>
+<hr/>
+<h2 id="section-2">③ 원리 학습 — 조건부 확률 · N-gram · 나이브 베이즈 · 혼동행렬</h2>
+<h3>3-1. 조건부 확률과 베이즈 정리</h3>
+<ul>
+<li><strong>조건부 확률 <code>P(B │ A)</code>:</strong> 사건 <code>A</code>가 <strong>이미 일어났다는 조건 아래에서</strong>, 사건 <code>B</code>가 일어날 확률입니다.
+  $<code>P(B │ A) = \frac{P(A 와  B 가 동시에 일어난 횟수)}{P(A 가 일어난 전체 횟수)}</code>$</li>
+<li>아주 쉽게: 우리 반 학생 20명 중 안경 쓴 사람이 10명이고, 그 안경 쓴 10명 중 남학생이 4명이라면, <code>"안경을 썼을 때(조건 A) 남학생일 확률(B)"</code>은 <code>\frac{4}{10} = 40%</code>입니다! 분모가 전체 20명이 아니라 조건 <code>A</code>인 <code>10명</code>으로 줄어드는 게 핵심이에요!</li>
+<li><strong>베이즈 정리 (Bayes' Theorem):</strong> 원인과 결과 확률의 순서를 뒤집어 계산하는 공식입니다. 스팸 필터가 <code>"무료라는 단어가 나왔을 때, 이게 스팸일 확률"</code>을 계산할 때 바로 이 공식을 씁니다.
+  $<code>P(스팸 │ 단어) = \frac{P(단어 │ 스팸) \cdot P(스팸)}{P(단어)}</code>$</li>
+</ul>
+<hr/>
+<h3>3-2. 통계적 언어 모델과 N-gram</h3>
+<p>문장의 다음 단어를 앞선 단어들의 조건부 확률로 맞히는 모델을 <strong>통계적 언어 모델</strong>이라고 합니다. 이때 앞 단어를 몇 개까지 보느냐에 따라 이름이 붙습니다(마르코프 가정).</p>
+<ul>
+<li><strong>Unigram (1-gram):</strong> 앞 문맥 0개! 그냥 세상에서 제일 많이 나온 단어 순으로 찍음.</li>
+<li><strong>Bigram (2-gram):</strong> 바로 <strong>직전 단어 1개</strong>만 보고 다음 단어 예측 → <code>P(w_t │ w_{t-1})</code></li>
+<li><strong>Trigram (3-gram):</strong> <strong>직전 단어 2개</strong>를 보고 다음 단어 예측 → <code>P(w_t │ w_{t-2}, w_{t-1})</code></li>
+</ul>
+<h4>치명적 약점 2가지: 희소성(Sparsity) &amp; 조합 폭발</h4>
+<ol>
+<li><strong>희소성 문제:</strong> 말뭉치에 없는 새로운 단어 조합이 나오면 분자가 <code>0</code>이 되어 <strong>문장 전체 확률이 <code>0</code>으로 죽어 버립니다.</strong> 이를 막기 위해 모든 빈도에 강제로 <code>1</code>씩을 더해 주는 임시방편을 <strong>라플라스 스무딩(Laplace Smoothing / Add-one)</strong>이라고 합니다.</li>
+<li><strong>조합 폭발:</strong> 어휘 사전이 5만 개일 때 5-gram 표를 만들려면 <code>50,000^5</code>칸이라는 우주 원자 수보다 많은 표가 필요합니다. 메모리에 담을 수조차 없죠!</li>
+</ol>
+<hr/>
+<h3>3-3. 스팸 문자 분류 파이프라인 <em>(인공지능의 활용 11주)</em></h3>
+<p>반면, 다음 단어 생성이 아니라 <strong>"스팸이냐 정상이냐" 분류</strong>에서는 통계 확률 모델이 엄청난 위력을 발휘합니다! 수업 11주차 표준 3단계를 정확히 기억하세요.</p>
+<ol>
+<li><strong>텍스트 정제:</strong> 구두점(<code>!</code>, <code>?</code>), 특수문자 제거, 영문은 소문자(<code>lower()</code>) 통일, 불용어 제거.</li>
+<li><strong><code>CountVectorizer</code> (Bag of Words, 단어 주머니 행렬):</strong>
+   - 문장 속 단어 순서는 무시하고, <strong>전체 단어 사전의 각 단어가 해당 문자에 몇 번 나왔는지 빈도수 표(행렬)</strong>로 바꿉니다.
+   - 예: <code>"무료 당첨 무료"</code> → <code>무료: 2, 당첨: 1, 점심: 0</code></li>
+<li><strong><code>MultinomialNB</code> (다항 나이브 베이즈 분류기):</strong>
+   - <strong>왜 '순진한(Naive)' 베이즈일까요?</strong> 문장 안의 모든 단어가 서로 아무 관계 없이 <strong>독립적으로 등장한다고 순진하게 가정</strong>하고 확률을 전부 곱해서 스팸 확률과 정상 확률을 비교하기 때문입니다! 현실에서는 <code>'무료'</code>와 <code>'당첨'</code>이 같이 잘 나오지만, 이 순진한 가정 덕분에 계산이 빛의 속도로 빠르고 스팸 분류 성능도 놀라울 만큼 좋습니다.</li>
+</ol>
+<hr/>
+<h3>3-4. 혼동행렬(Confusion Matrix)과 3대 평가지표 <em>(인활 11주 · 데분 13주)</em></h3>
+<p>분류 모델을 만든 뒤 <code>"몇 점짜리 모델인지"</code> 채점하려면 <strong>혼동행렬 2×2 표</strong>를 반드시 읽을 줄 알아야 합니다!</p>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
 <tr>
-<th>시험 본문</th>
-<th>실제</th>
-<th>MultinomialNB</th>
-<th>클래스별 bigram</th>
-<th>LLM 원출력 앞부분</th>
+<th></th>
+<th style="text-align: center;">예측: <strong>정상 (0)</strong></th>
+<th style="text-align: center;">예측: <strong>스팸 (1)</strong></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>무료 회의</td>
-<td>정상</td>
-<td>스팸</td>
-<td>스팸</td>
-<td>죄송합니다, 저는 인공지능으로서 광고성 스팸이나 정상적인 회의를 판단할 수 …</td>
+<td><strong>실제: 정상 (0)</strong></td>
+<td style="text-align: center;"><strong>TN</strong> (정상을 정상으로 맞춤)</td>
+<td style="text-align: center;"><strong>FP</strong> (정상을 스팸이라 오해 — 헛다리!)</td>
 </tr>
 <tr>
-<td>오늘 쿠폰</td>
-<td>스팸</td>
-<td>스팸</td>
-<td>정상</td>
-<td>정상입니다. 오늘 쿠폰을 받았습니다. 어떤 정보를 얻습니까?</td>
+<td><strong>실제: 스팸 (1)</strong></td>
+<td style="text-align: center;"><strong>FN</strong> (스팸을 놓침 — 치명적!)</td>
+<td style="text-align: center;"><strong>TP</strong> (스팸을 스팸으로 맞춤)</td>
 </tr>
 </tbody>
 </table></div>
-<p>Qwen2.5-0.5B-Instruct · greedy decoding · 최대 출력 64토큰. 응답 전체가 지정한 라벨 한 단어와 일치한 경우는 0/2였다. 두 건 모두 형식 오류로 기록했다. 이 두 사례로 모델의 한국어 분류 능력 전체를 평가할 수는 없다.</p>
-<h2 id="quiz">연습문제 · 조건의 방향을 바꾸면</h2>
-<p>첫째 문제예요. 쿠폰 뒤에 나온 당첨이 두 번이라면 당첨이 등장한 모든 자리 가운데 바로 앞이 쿠폰인 비율은 얼마일까요? 오늘 여덟 통에서 구하세요.</p>
-<p>당첨은 세 번 등장해요. 쿠폰 당첨, 무료 당첨, 무료 쿠폰 당첨입니다. 셋 중 둘의 바로 앞이 쿠폰이라서 삼분의 이예요. 이번에는 두 방향의 비율이 우연히 같습니다. ‘무료 당첨’을 한 통 더 넣으면 쿠폰 뒤 당첨 비율은 그대로지만 당첨 앞 쿠폰 비율은 이분의 일로 떨어져요.</p>
-<p>둘째 문제예요. 같은 본문에서 무료를 두 번 반복하면 단어 횟수 분류기와 바이그램 모델은 무엇을 하나 더 관찰할까요?</p>
-<p>횟수 분류기에서는 무료 열이 하나 증가합니다. 바이그램 표에서는 어디에 반복했는지에 따라 이웃 관계가 변해요. 무료 무료 회의라면 무료에서 무료로 넘어가는 전이가 새로 생기죠. 순서 정보가 남는지가 다릅니다.</p>
-<p>셋째 문제예요. 실제 스팸 열 건 중 여덟 건을 잡았고 정상 세 건도 잘못 막았어요. 정상은 총 아흔 건입니다. 정밀도와 재현율, 정확도를 순서대로 구해 보세요.</p>
-<p>막은 열한 건 중 여덟 건이 스팸이니 정밀도는 십일분의 팔입니다. 스팸 열 건 중 여덟 건을 잡아 재현율은 십분의 팔이에요. 정상 여든일곱 건과 스팸 여덟 건이 맞아서 정확도는 백분의 구십오예요. 정답이 정상인 건수가 많으니 정확도 하나로 스팸함 품질을 설명하기 어렵습니다.</p>
-<p>마지막 문제예요. 학습할 때 본 적 없는 새 단어만 들어온 문자에서, 단어 횟수 분류기는 어떻게 답을 고를까요?</p>
-<p>이미 정한 사전에 들어가는 단어가 없으면 입력 벡터의 모든 값이 영입니다. 단어가 주는 증거가 사라져 집단의 사전 확률이 비교를 좌우해요. 둘이 같으면 구현이 동률을 처리하는 방식으로 정해집니다. 모르는 표현이 많은 입력을 별도로 기록하면 무턱대고 이 답을 확신하는 일을 줄일 수 있어요. 여기까지가 시즌 일의 마지막 실험입니다.</p><p><a href="./?lesson=5&amp;track=quiz">연습문제 듣기</a> · <a href="script-05.html">낭독 대본 보기</a></p></main></body></html>
+<ul>
+<li><strong>정확도 (Accuracy):</strong> 전체 중 맞춘 비율 = <code>\frac{TP + TN}{TP + FP + FN + TN}</code></li>
+<li><strong>정밀도 (Precision):</strong> 모델이 <strong>"스팸!"이라고 찍은 것 중</strong> 진짜 스팸 비율 = <code>\frac{TP}{TP + FP}</code> <em>(중요 메일을 스팸함으로 잘못 넣으면 안 될 때 중요!)</em></li>
+<li><strong>재현율 (Recall):</strong> <strong>실제 스팸 중에서</strong> 모델이 놓치지 않고 잡아낸 비율 = <code>\frac{TP}{TP + FN}</code> <em>(암 진단, 사기 탐지처럼 놓치면 큰일 날 때 중요!)</em></li>
+</ul>
+<hr/>
+<h2 id="section-3">④ 직접 실험 — 손계산 3종 세트 (Bigram · 나이브 베이즈 · 혼동행렬)</h2>
+<h3>실험 A. Bigram 조건부 확률 &amp; 라플라스 스무딩 손계산</h3>
+<p>우리 말뭉치에 딱 3문장이 있다고 합시다. (<code>&lt;BOS&gt;</code>는 문장 시작)
+1. <code>&lt;BOS&gt; 나는 사과를 먹었다</code>
+2. <code>&lt;BOS&gt; 나는 바나나를 먹었다</code>
+3. <code>&lt;BOS&gt; 나는 사과를 좋아한다</code></p>
+<ol>
+<li><strong><code>"나는"</code> 뒤에 올 단어 Bigram 확률은?</strong>
+   - <code>"나는"</code>은 총 3번 나왔습니다. 그중 <code>"사과를"</code>이 2번, <code>"바나나를"</code>이 1번 뒤따랐죠.
+   - <code>P(사과를 │ 나는) = \frac{2}{3} \approx 66.7%</code>, <code>P(바나나를 │ 나는) = \frac{1}{3} \approx 33.3%</code></li>
+<li><strong>희소성 &amp; 라플라스 스무딩:</strong>
+   - 만약 새 문장 <code>"나는 자동차를 먹었다"</code>의 확률을 구하려면, <code>"나는 자동차를"</code>이 0번 나왔으니 <code>P(자동차를 │ 나는) = 0</code>이 되어 전체 확률이 <code>0</code>으로 죽습니다.
+   - 여기에 <strong>라플라스 스무딩(+1)</strong>을 쓰면, 분자에는 <code>+1</code>, 분모에는 어휘 수(<code>V</code>, 예: 6개)를 더해 <code>\frac{0 + 1}{3 + 6} = \frac{1}{9}</code>로 <code>0</code>을 피할 수 있습니다!</li>
+</ol>
+<hr/>
+<h3>실험 B. 스팸 문자 10건 비교 &amp; 혼동행렬 손계산 <em>(기말 최빈출!)</em></h3>
+<p>스팸 문자 10건으로 테스트를 돌린 결과 아래와 같은 <strong>혼동행렬</strong>을 얻었다고 합시다.
+- <strong>실제 정상 5건 중:</strong> 4건 정상으로 맞춤(<strong>TN = 4</strong>), 1건 스팸이라 잘못 잡음(<strong>FP = 1</strong>)
+- <strong>실제 스팸 5건 중:</strong> 4건 스팸으로 잡음(<strong>TP = 4</strong>), 1건 정상으로 놓침(<strong>FN = 1</strong>)</p>
+<p>지금 바로 3대 지표를 손계산해 봅시다!
+1. <strong>정확도 (Accuracy):</strong> <code>\frac{TP + TN}{전체} = \frac{4 + 4}{10} = \frac{8}{10} = 0.80 \; (80%)</code>
+2. <strong>정밀도 (Precision):</strong> 모델이 스팸이라 찍은 건 <code>TP + FP = 4 + 1 = 5</code>건! 그중 진짜 스팸은 4건 → <code>\frac{4}{5} = 0.80 \; (80%)</code>
+3. <strong>재현율 (Recall):</strong> 실제 스팸은 <code>TP + FN = 4 + 1 = 5</code>건! 그중 잡아낸 건 4건 → <code>\frac{4}{5} = 0.80 \; (80%)</code></p>
+<h4>같은 스팸 문자 10건으로 3가지 모델 비교하기</h4>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>모델</th>
+<th>작동 원리</th>
+<th>장점</th>
+<th>한계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CountVectorizer + MultinomialNB</strong></td>
+<td>단어 빈도 + 조건부 독립 확률</td>
+<td>학습 0.01초, 적은 데이터에서도 분류 정확도 매우 높음</td>
+<td>단어 순서를 모르고, 새로운 문장을 생성할 수 없음</td>
+</tr>
+<tr>
+<td><strong>N-gram 언어 모델</strong></td>
+<td>직전 <code>N-1</code>개 단어 빈도</td>
+<td>다음 단어 확률을 바로 계산</td>
+<td>긴 문맥 기억 불가, 조합 폭발·희소성 심각</td>
+</tr>
+<tr>
+<td><strong>LLM (사전학습 모델)</strong></td>
+<td>트랜스포머 문맥 이해 + 다음 토큰 예측</td>
+<td><code>"이 문자를 스팸인지 판별해 줘"</code> 같은 지시를 별도 학습 없이 처리</td>
+<td>모델이 크고 연산 비용이 높음</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2 id="section-4">⑤ 실제 구현 — <code>CountVectorizer</code> + <code>MultinomialNB</code> &amp; 혼동행렬 코드</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_extraction.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">CountVectorizer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.naive_bayes</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultinomialNB</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">accuracy_score</span><span class="p">,</span> <span class="n">confusion_matrix</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
+
+<span class="c1"># 1. 미니 스팸 데이터 (1=스팸, 0=정상)</span>
+<span class="n">texts</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"무료 당첨 지금 클릭"</span><span class="p">,</span> <span class="s2">"긴급 대출 최저금리"</span><span class="p">,</span> <span class="s2">"특가 할인 쿠폰 지급"</span><span class="p">,</span> <span class="s2">"무료 쿠폰 즉시 확인"</span><span class="p">,</span> <span class="s2">"당첨 축하 경품 수령"</span><span class="p">,</span>
+    <span class="s2">"오늘 점심 김치찌개 어때"</span><span class="p">,</span> <span class="s2">"팀플 자료 6시 공유"</span><span class="p">,</span> <span class="s2">"내일 수업 강의실 어디야"</span><span class="p">,</span> <span class="s2">"회의록 정리해서 보냈어"</span><span class="p">,</span> <span class="s2">"주말에 영화 보러 갈래"</span>
+<span class="p">]</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+
+<span class="c1"># 2. CountVectorizer로 단어 빈도 행렬 변환 (인활 11주)</span>
+<span class="n">vec</span> <span class="o">=</span> <span class="n">CountVectorizer</span><span class="p">()</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">vec</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">texts</span><span class="p">)</span>
+
+<span class="c1"># 3. 다항 나이브 베이즈 학습 및 예측</span>
+<span class="n">nb</span> <span class="o">=</span> <span class="n">MultinomialNB</span><span class="p">()</span>
+<span class="n">nb</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">)</span>
+<span class="n">pred</span> <span class="o">=</span> <span class="n">nb</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+
+<span class="c1"># 4. 정확도 및 혼동행렬 확인</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"정확도:"</span><span class="p">,</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">pred</span><span class="p">))</span>
+<span class="n">cm</span> <span class="o">=</span> <span class="n">confusion_matrix</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">pred</span><span class="p">)</span>
+<span class="c1"># sns.heatmap(cm, annot=True, fmt="d", cmap="Blues")</span>
+</code></pre></div>
+<hr/>
+<h2 id="section-5">⑥ 의사결정 — 통계 모델의 한계와 시즌 2 인공신경망으로의 도약</h2>
+<h3>6-1. 김지능의 5강 의사결정 기록 (ADR #05)</h3>
+<ul>
+<li><strong>결정 1 (전통 텍스트 분류):</strong> 스팸 필터처럼 정해진 범주 분류에는 <code>CountVectorizer + MultinomialNB</code>가 가볍고 최고로 효율적이다.</li>
+<li><strong>결정 2 (범용 LLM의 길 — 통계 모델 기각):</strong> 하지만 김지능이 원하는 범용 AI는 앞선 수백~수천 단어의 문맥을 이해하고, 처음 보는 문장 조합도 매끄럽게 만들어 내야 한다. 단순 횟수 세기(<code>N-gram</code>)는 표가 우주 크기만큼 커지는 조합 폭발과 희소성 때문에 절대 한계를 넘을 수 없다!</li>
+<li><strong>시즌 2로 가는 다리:</strong> <em>"모든 문장 조합을 표로 외우는 대신, </em><em>입력 숫자를 받아 스스로 패턴을 계산하는 수학 함수(인공 뉴런과 신경망)</em><em>를 만들자! 그러면 처음 보는 문장이 들어와도 비슷한 의미의 임베딩 패턴을 통해 매끄럽게 다음 단어를 계산해 낼 수 있을 거야!"</em></li>
+</ul>
+<h3>6-2. 시험·실무에서 가장 많이 빠지는 오해 3가지</h3>
+<ul>
+<li><strong>오해 1: "정확도(Accuracy)가 99%면 무조건 완벽한 분류 모델이다."</strong></li>
+<li><strong>진실:</strong> 만약 메일 100통 중 정상 99통, 스팸 1통일 때 모델이 무조건 전부 <code>'정상'</code>이라고만 찍어도 정확도는 99%가 나옵니다! 이런 불균형 데이터에서는 반드시 혼동행렬과 <strong>정밀도·재현율</strong>을 함께 봐야 합니다.</li>
+<li><strong>오해 2: "나이브 베이즈(<code>MultinomialNB</code>)는 단어 순서를 아주 꼼꼼히 따진다."</strong></li>
+<li><strong>진실:</strong> <code>CountVectorizer</code>와 함께 쓸 때는 단어 순서를 무시하고 각 단어가 독립적으로 몇 번 나왔는지만 셉니다.</li>
+<li><strong>오해 3: "N-gram에서 N을 100으로 크게 잡으면 성능이 무한히 좋아진다."</strong></li>
+<li><strong>진실:</strong> <code>N</code>이 커질수록 데이터에 똑같은 문장이 등장할 확률이 <code>0</code>에 수렴해(희소성) 오히려 아무것도 예측 못 하게 됩니다!</li>
+</ul>
+<hr/>
+<h2 id="quiz">⑦ 개발 현황 &amp; 시즌 1 완결 총정리 + 5강 실전 연습문제</h2>
+<h3>7-1. 시즌 1 완결 현황 (<code>5 / 30강 · 16.7%</code>)</h3>
+<p>축하합니다! <strong>시즌 1「프로젝트의 시작」</strong>을 모두 완주하셨습니다!
+- <strong>시즌 1에서 완성한 것:</strong> 문제 정의(1강) → 비트·유니코드·Python·범주 수치화(2강) → BPE 서브워드 &amp; 텍스트 정제·Okt(3강) → 벡터·임베딩·NumPy·스케일링·K-means·시각화(4강) → 조건부 확률·N-gram·나이브 베이즈·혼동행렬(5강)
+- <strong>시즌 2 예고 (6강: 판단하는 기계를 수학으로 설계하다):</strong>
+  통계표의 한계를 넘기 위해 김지능은 드디어 첫 번째 <strong>인공 뉴런(퍼셉트론)</strong>을 설계합니다! 6강에서는 뉴런의 선형결합(<code>wx + b</code>)과 함께 대학 수업의 <strong>공분산·상관계수·선형회귀 직선 손계산·RMSE·<code>R²</code></strong>까지 한 흐름으로 이어집니다.</p>
+<h3>7-2. 오늘 회차 기말 핵심 체크포인트 (1분 총정리)</h3>
+<ul>
+<li>[ ] <strong>조건부 확률 <code>P(B │ A)</code>:</strong> 조건 <code>A</code>가 분모로 들어감!</li>
+<li>[ ] <strong>N-gram 한계:</strong> 긴 문맥 불가, <strong>희소성(0확률 → 라플라스 스무딩)</strong>, 조합 폭발</li>
+<li>[ ] <strong>스팸 분류(<code>인활 11주</code>):</strong> 정제 → <code>CountVectorizer</code> → <code>MultinomialNB</code> → <code>accuracy_score</code>, <code>confusion_matrix</code></li>
+<li>[ ] <strong>혼동행렬 4칸:</strong> <code>TP</code>(맞춘 스팸), <code>TN</code>(맞춘 정상), <code>FP</code>(정상→스팸 오탐), <code>FN</code>(스팸→정상 미탐)</li>
+<li>[ ] <strong>정밀도 vs 재현율:</strong> 정밀도 = <code>\frac{TP}{TP+FP}</code>(찍은 것 중 진짜), 재현율 = <code>\frac{TP}{TP+FN}</code>(진짜 중 잡은 것)</li>
+</ul>
+<hr/>
+<h3>7-3. 5강 실전 연습문제 (5문항) — 스스로 먼저 풀어 보세요!</h3>
+<p><strong>문제 1 (객관식 · 스팸 분류):</strong> 텍스트 데이터를 단어 등장 빈도 기반의 숫자 행렬로 변환해 <code>MultinomialNB</code> 모델에 넣어 주기 위해 사용하는 사이킷런 도구는?
+1. <code>StandardScaler</code>
+2. <code>CountVectorizer</code>
+3. <code>KMeans</code>
+4. <code>WordCloud</code></p>
+<p><strong>문제 2 (객관식 · N-gram 한계):</strong> 통계적 언어 모델(N-gram)에서 <code>N</code>의 크기를 무작정 크게 늘렸을 때 발생하는 가장 대표적인 문제는?
+1. 문맥 길이가 0으로 줄어든다.
+2. 데이터에 해당 긴 단어 조합이 한 번도 등장하지 않아 확률이 0이 되는 희소성 문제가 심해진다.
+3. 모든 단어가 1글자로 쪼개진다.
+4. 비지도학습으로 바뀐다.</p>
+<p><strong>문제 3 (객관식 · 평가지표):</strong> 스팸 메일을 거를 때, "실제 정상인 중요한 업무 메일을 스팸으로 잘못 분류하는 실수(FP)"를 줄이는 것이 가장 중요하다면 어떤 지표를 최우선으로 높여야 하는가?
+1. 정밀도 (Precision)
+2. 재현율 (Recall)
+3. 이너셔 (Inertia)
+4. 실루엣 계수 (Silhouette Score)</p>
+<p><strong>문제 4 (손계산 · 혼동행렬):</strong> 어떤 스팸 분류기를 20통의 문자(정상 10통, 스팸 10통)로 시험한 결과 <code>TP = 8</code>, <code>FP = 2</code>, <code>FN = 2</code>, <code>TN = 8</code>이 나왔다. 이 모델의 <strong>정확도(Accuracy)</strong>와 <strong>정밀도(Precision)</strong>는 각각 얼마인가?</p>
+<p><strong>문제 5 (개념 서술 · 시즌 2 연결):</strong> N-gram 같은 단순 빈도 기반 통계 모델 대신, 시즌 2에서 <strong>인공신경망(딥러닝)</strong> 기반 언어 모델로 넘어가야 하는 핵심 이유를 '희소성'과 '유사한 의미의 일반화' 관점에서 2문장 내외로 설명하시오.</p>
+<hr/>
+<h4>[정답 및 해설]</h4>
+<ul>
+<li><strong>문제 1 정답: 2번</strong> — <code>CountVectorizer</code>가 텍스트 문서를 단어 빈도 행렬(Bag of Words)로 변환해 줍니다.</li>
+<li><strong>문제 2 정답: 2번</strong> — <code>N</code>이 커질수록 학습 데이터에 정확히 일치하는 문맥이 없어 확률이 0으로 떨어지는 희소성(Sparsity) 문제가 심각해집니다.</li>
+<li><strong>문제 3 정답: 1번</strong> — 정밀도 <code>= \frac{TP}{TP + FP}</code>이므로 <code>FP</code>(정상을 스팸으로 오인)를 줄일수록 정밀도가 올라갑니다.</li>
+<li><strong>문제 4 정답: 정확도 <code>80% (0.8)</code>, 정밀도 <code>80% (0.8)</code></strong> — 정확도 <code>= (8+8)/20 = 16/20 = 0.8</code>, 정밀도 <code>= 8/(8+2) = 8/10 = 0.8</code>입니다.</li>
+<li><strong>문제 5 모범 답안:</strong> N-gram 모델은 학습 데이터에 정확히 똑같은 단어 조합이 없으면 확률이 0이 되는 희소성 문제와 조합 폭발을 겪는다. 반면 인공신경망은 단어를 임베딩 벡터로 표현해 비슷한 의미의 단어나 문맥을 일반화할 수 있어, 처음 보는 문장 조합도 유연하게 예측할 수 있다.</li>
+</ul><p><a href="./?lesson=5&amp;track=quiz">연습문제 듣기</a> · <a href="script-05.html">낭독 대본 보기</a></p></main></body></html>

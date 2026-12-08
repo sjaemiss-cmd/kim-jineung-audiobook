@@ -54,45 +54,45 @@ const library = [
     "script": "script-02.html",
     "main": {
       "url": "audio/02-main.mp3",
-      "seconds": 1197.06,
+      "seconds": 1225.3,
       "chapters": [
         {
-          "section": "01_lesson",
+          "section": "00_intro",
           "start": 0.0
         },
         {
-          "section": "02_lesson",
-          "start": 134.68
+          "section": "01_situation",
+          "start": 90.29
         },
         {
-          "section": "03_lesson",
-          "start": 233.02
+          "section": "02_thinking",
+          "start": 184.33
         },
         {
-          "section": "04_lesson",
-          "start": 406.88
+          "section": "03_theory",
+          "start": 286.79
         },
         {
-          "section": "05_lesson",
-          "start": 568.48
+          "section": "04_experiments",
+          "start": 804.58
         },
         {
-          "section": "06_lesson",
-          "start": 685.48
+          "section": "05_implementation",
+          "start": 936.6
         },
         {
-          "section": "07_lesson",
-          "start": 751.24
+          "section": "06_decision",
+          "start": 997.28
         },
         {
-          "section": "07_study",
-          "start": 818.2
+          "section": "07_wrapup",
+          "start": 1111.25
         }
       ]
     },
     "quiz": {
       "url": "audio/02-quiz.mp3",
-      "seconds": 130.48
+      "seconds": 195.43
     }
   },
   {
@@ -102,45 +102,45 @@ const library = [
     "script": "script-03.html",
     "main": {
       "url": "audio/03-main.mp3",
-      "seconds": 1068.74,
+      "seconds": 890.77,
       "chapters": [
         {
-          "section": "01_lesson",
+          "section": "00_intro",
           "start": 0.0
         },
         {
-          "section": "02_lesson",
-          "start": 60.7
+          "section": "01_situation",
+          "start": 80.61
         },
         {
-          "section": "03_lesson",
-          "start": 165.62
+          "section": "02_thinking",
+          "start": 182.57
         },
         {
-          "section": "04_lesson",
-          "start": 293.2
+          "section": "03_theory",
+          "start": 265.22
         },
         {
-          "section": "05_lesson",
-          "start": 421.34
+          "section": "04_experiments",
+          "start": 520.92
         },
         {
-          "section": "06_lesson",
-          "start": 548.2
+          "section": "05_implementation",
+          "start": 641.58
         },
         {
-          "section": "07_lesson",
-          "start": 612.52
+          "section": "06_decision",
+          "start": 692.72
         },
         {
-          "section": "07_study",
-          "start": 688.28
+          "section": "07_wrapup",
+          "start": 804.37
         }
       ]
     },
     "quiz": {
       "url": "audio/03-quiz.mp3",
-      "seconds": 113.52
+      "seconds": 200.39
     }
   },
   {
@@ -150,45 +150,45 @@ const library = [
     "script": "script-04.html",
     "main": {
       "url": "audio/04-main.mp3",
-      "seconds": 1104.2,
+      "seconds": 1018.57,
       "chapters": [
         {
-          "section": "01_lesson",
+          "section": "00_intro",
           "start": 0.0
         },
         {
-          "section": "02_lesson",
-          "start": 66.38
+          "section": "01_situation",
+          "start": 90.02
         },
         {
-          "section": "03_lesson",
-          "start": 140.06
+          "section": "02_thinking",
+          "start": 144.92
         },
         {
-          "section": "04_lesson",
-          "start": 300.88
+          "section": "03_theory",
+          "start": 207.39
         },
         {
-          "section": "05_lesson",
-          "start": 521.24
+          "section": "04_experiments",
+          "start": 633.04
         },
         {
-          "section": "06_lesson",
-          "start": 624.48
+          "section": "05_implementation",
+          "start": 784.93
         },
         {
-          "section": "07_lesson",
-          "start": 692.56
+          "section": "06_decision",
+          "start": 842.52
         },
         {
-          "section": "07_study",
-          "start": 731.0
+          "section": "07_wrapup",
+          "start": 933.77
         }
       ]
     },
     "quiz": {
       "url": "audio/04-quiz.mp3",
-      "seconds": 155.68
+      "seconds": 187.83
     }
   },
   {
@@ -198,45 +198,45 @@ const library = [
     "script": "script-05.html",
     "main": {
       "url": "audio/05-main.mp3",
-      "seconds": 1289.78,
+      "seconds": 876.28,
       "chapters": [
         {
-          "section": "01_lesson",
+          "section": "00_intro",
           "start": 0.0
         },
         {
-          "section": "02_lesson",
-          "start": 89.38
+          "section": "01_situation",
+          "start": 76.93
         },
         {
-          "section": "03_lesson",
-          "start": 165.62
+          "section": "02_thinking",
+          "start": 156.76
         },
         {
-          "section": "04_lesson",
-          "start": 355.82
+          "section": "03_theory",
+          "start": 214.7
         },
         {
-          "section": "05_lesson",
-          "start": 553.6
+          "section": "04_experiments",
+          "start": 487.26
         },
         {
-          "section": "06_lesson",
-          "start": 697.66
+          "section": "05_implementation",
+          "start": 643.14
         },
         {
-          "section": "07_lesson",
-          "start": 767.74
+          "section": "06_decision",
+          "start": 678.63
         },
         {
-          "section": "07_study",
-          "start": 831.58
+          "section": "07_wrapup",
+          "start": 775.51
         }
       ]
     },
     "quiz": {
       "url": "audio/05-quiz.mp3",
-      "seconds": 161.38
+      "seconds": 189.83
     }
   }
 ];
