@@ -8,7 +8,7 @@ for (let i=1;i<=5;i++) {
 }
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(shell);
-  await cache.addAll(pages);
+  await cache.addAll(pages.map(path => new Request(path,{cache:'reload'})));
   await self.skipWaiting();
 })()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
