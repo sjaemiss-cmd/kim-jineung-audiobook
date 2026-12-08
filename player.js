@@ -10,6 +10,8 @@ saved.times ||= {};
 let lesson, kind, key, restoring = false, offlineReady = false;
 let lastWrite = 0;
 let jumpTo = null;
+let localAudioUrl = null;
+let sourceGeneration = 0;
 const chapterNames = ['시작하며','상황 발생','사고 과정','원리 학습','직접 실험','실제 구현','의사결정','개발 현황'];
 const format = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
 function persist() {
@@ -24,11 +26,28 @@ function seekBy(delta) {
 async function offlineState(currentKey, url) {
   if (!offlineReady) return;
   try {
-    const exists = await (await caches.open('kim-llm-tracks-v1')).match(url);
+    const exists = await (await caches.open('kim-llm-tracks-v1')).match(url,{ignoreVary:true});
     if (key !== currentKey) return;
     el('save').disabled = Boolean(exists);
     el('save').textContent = exists ? '오프라인 저장됨' : '오프라인 저장';
   } catch { el('status').textContent = '이 브라우저에서는 MP3 받기를 이용해 주세요.'; }
+}
+async function openTrack(url) {
+  const generation = ++sourceGeneration;
+  if (localAudioUrl) { URL.revokeObjectURL(localAudioUrl); localAudioUrl = null; }
+  audio.removeAttribute('src');
+  audio.load();
+  let file;
+  if ('caches' in window) {
+    try {
+      const response = await (await caches.open('kim-llm-tracks-v1')).match(url,{ignoreVary:true});
+      if (response) file = await response.blob();
+    } catch {}
+  }
+  if (sourceGeneration !== generation) return;
+  if (file) localAudioUrl = URL.createObjectURL(file.slice(0,file.size,'audio/mpeg'));
+  audio.src = localAudioUrl || url;
+  audio.load();
 }
 function choose(n, track) {
   const next = byNumber.get(n);
@@ -47,8 +66,7 @@ function choose(n, track) {
   const label = kind === 'main' ? '본편' : '연습문제';
   const pos = Number(saved.times[key]) || 0;
   audio.preload = pos ? 'metadata' : 'none';
-  audio.src = entry.url;
-  audio.load();
+  openTrack(entry.url);
   audio.playbackRate = Number(el('speed').value);
   el('trackLabel').textContent = n + '강 · ' + label + ' · ' + format(entry.seconds);
   el('trackTitle').textContent = lesson.title;

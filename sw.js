@@ -1,5 +1,5 @@
 'use strict';
-const shell = 'kim-llm-season1-shell-v1';
+const shell = 'kim-llm-season1-shell-v2';
 const tracks = 'kim-llm-tracks-v1';
 const pages = ['./','index.html','reader.css','library.js','player.js'];
 for (let i=1;i<=5;i++) {
@@ -11,9 +11,12 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   await cache.addAll(pages);
   await self.skipWaiting();
 })()));
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+self.addEventListener('activate', event => event.waitUntil((async () => {
+  await caches.delete('kim-llm-season1-shell-v1');
+  await self.clients.claim();
+})()));
 async function serveTrack(req) {
-  const hit = await (await caches.open(tracks)).match(req.url);
+  const hit = await (await caches.open(tracks)).match(req.url,{ignoreVary:true});
   if (!hit) return fetch(req);
   const range = req.headers.get('Range');
   if (!range) return hit;
