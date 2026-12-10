@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>목소리 고르기</title>
+<style>
+  :root { --bg:#f6f4ef; --fg:#1d1d1f; --mute:#666; --card:#fff; --line:#e2ded6; --accent:#e8590c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16161a; --fg:#eee; --mute:#aaa; --card:#22222a; --line:#33333d; --accent:#ff922b; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  p.note { color:var(--mute); margin:0 0 18px; font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:12px 0; }
+  .card.rec { border-color:var(--accent); border-width:2px; }
+  .card h2 { font-size:17px; margin:0 0 4px; }
+  .tag { display:inline-block; font-size:12px; background:var(--accent); color:#fff; border-radius:6px; padding:1px 7px; margin-left:6px; vertical-align:2px; }
+  .who { font-size:14px; color:var(--mute); margin:0 0 8px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+  td, th { text-align:left; padding:3px 4px; border-top:1px solid var(--line); }
+  audio { width:100%; }
+</style>
+</head>
+<body>
+<main>
+  <h1>목소리 고르기</h1>
+  <p class="note">김지능이 묻고 선생님이 답하는 1번 대화(약 40초)를 조합마다 들어 보세요. 빠르기는 1초에 읽는 글자 수, 음높이는 평균(Hz)과 오르내림 폭(반음)입니다.</p>
+
+  <div class="card">
+    <h2>지금 공개본 (비교용)</h2>
+    <p class="who">선생님·김지능 둘 다 Sohee, 한국어 지시문</p>
+    <audio controls preload="none" src="old.mp3?v=1"></audio>
+    <table><tr><th></th><th>빠르기</th><th>음높이</th></tr>
+      <tr><td>선생님</td><td>4.29</td><td>242Hz ±5.8</td></tr>
+      <tr><td>김지능</td><td>5.51</td><td>265Hz ±4.1</td></tr></table>
+  </div>
+
+  <div class="card rec">
+    <h2>A <span class="tag">추천</span></h2>
+    <p class="who">선생님 Sohee(여) · 김지능 Aiden(남) · 밝고 활기찬 중국어 지시문</p>
+    <audio controls preload="none" src="A.mp3?v=1"></audio>
+    <table><tr><th></th><th>빠르기</th><th>음높이</th></tr>
+      <tr><td>선생님</td><td>4.82 (+12%)</td><td>265Hz ±5.5</td></tr>
+      <tr><td>김지능</td><td>4.92</td><td>166Hz ±4.1</td></tr></table>
+  </div>
+
+  <div class="card">
+    <h2>B</h2>
+    <p class="who">선생님 Sohee(여) · 김지능 Aiden(남) · 짧은 영어 지시 "Happy, excited!"</p>
+    <audio controls preload="none" src="B.mp3?v=1"></audio>
+    <table><tr><th></th><th>빠르기</th><th>음높이</th></tr>
+      <tr><td>선생님</td><td>5.05 (+18%)</td><td>243Hz ±5.6</td></tr>
+      <tr><td>김지능</td><td>5.07</td><td>203Hz ±5.0</td></tr></table>
+  </div>
+
+  <div class="card">
+    <h2>C</h2>
+    <p class="who">선생님 Vivian(여, 더 높은 목소리) · 김지능 Dylan(남) · 밝은 중국어/영어 지시문</p>
+    <audio controls preload="none" src="C.mp3?v=1"></audio>
+    <table><tr><th></th><th>빠르기</th><th>음높이</th></tr>
+      <tr><td>선생님</td><td>4.77 (+11%)</td><td>324Hz ±3.7</td></tr>
+      <tr><td>김지능</td><td>5.83</td><td>172Hz ±5.9</td></tr></table>
+  </div>
+</main>
+</body>
+</html>
